@@ -1,10 +1,10 @@
 // Know Me mail sender: a Google Apps Script web app (free, runs under your Google account).
-// The test page posts { email, name, code, copyOwner }. This script rebuilds the manual from the
+// The test page posts { email, name, code, copyOwner }. This script rebuilds the results from the
 // results code with the same engine as the page (Engine.gs) and emails it. Only template text and a
 // cleaned first name go into the email, so nobody can use it to send their own text from your account.
 //
 // Script properties (Project Settings > Script properties):
-//   PAGE_URL   public address of the test page, used for the "open your manual" button (required for links)
+//   PAGE_URL   public address of the test page, used for the "see your full results" button (required for links)
 //   DAILY_CAP  most results emails per day (default 30; a free Gmail account can send to about 100 people a day,
 //              and each result with a copy to you counts as 2)
 //   OWNER_COPY set to "off" to stop copies to you
@@ -63,7 +63,7 @@ function doPost(e) {
     const meta = Object.assign({}, data.m || {}, { name: name });
     const answers = data.a || {};
     const manual = KnowMe3Engine.manual(answers, meta);
-    if (!manual.sections || manual.sections.length < 5) return json_({ ok: false, error: 'not enough answers to write a manual' });
+    if (!manual.sections || manual.sections.length < 5) return json_({ ok: false, error: 'not enough answers to write your results' });
 
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
@@ -77,7 +77,7 @@ function doPost(e) {
       const code = encode_(answers, meta);
       const link = s.pageUrl ? s.pageUrl.split('#')[0] + '#r=' + code : '';
       const mail = KnowMe3Mail.render(manual, { name: name, link: link });
-      MailApp.sendEmail({ to: email, subject: mail.subject, htmlBody: mail.html, body: mail.text, name: 'Know Me' });
+      MailApp.sendEmail({ to: email, subject: mail.subject, htmlBody: mail.html, body: mail.text, name: 'Know Me by 305 Agentic' });
       if (wantCopy) {
         const note = KnowMe3Mail.ownerNote(manual, { name: name, code: code, link: link });
         MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: note.subject, body: note.text + '\n\nSent to: ' + email, name: 'Know Me' });

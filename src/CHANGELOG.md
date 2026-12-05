@@ -1,5 +1,20 @@
 # v3 changelog
 
+## 3.0-pilot.3, 2026-12-05
+
+James's brief: no "manual"; results written from the person's side, opening with a thank-you; sign in with email at the start so results are emailed automatically; the 305 Agentic logo; a polished look.
+
+- **Sign in to start:** first name and email are required before the test (and before "Describe a friend"). No age field (James: no reason to ask). One required box instead: "I'm 18 or older, or a parent or guardian is helping me", because an email from a child needs a parent's OK.
+- **Results are emailed once, automatically,** to the sign-in address when the test ends. The page shows "Done! Your results are on their way". With no mail sender set up, it offers a mail-app link instead. Results also open on the screen either way.
+- **Results, not a manual:** the page and email open with "Hey Sam, thank you for taking the test. Here are your results. This is what they say about you, and how they read your strengths, your style and what drives you." Then a style card (style, one-line description, top strengths, what drives you) and five trait bars. James's draft said "classifies your skills and background"; the test measures tendencies, not skills or background, so the line says strengths, style and what drives you.
+- **New section names:** What your answers show, The science in two minutes, Your five traits up close, You in everyday moments, How you make decisions, What drives you, Your style with other people, Words that work for you, Your AI instructions, Make these results yours, How accurate this is, The research behind it.
+- **305 Agentic logo** on the home screen, the results page header and footer, and the email (PNG served from the live site, because email apps block SVG). Email sender name: "Know Me by 305 Agentic".
+- Review (DeepSeek on Foundry, 1,213 tokens), go with changes:
+  - Fixed: the footer now says plainly that the results code carries your answers in coded form.
+  - Rejected: have the mail sender check the 18-or-parent box. Anyone can set that flag, so a server check adds no protection. Plus: one more record. Minus: more code for no gain.
+  - Noted: deliverability. Send the first test to one non-Gmail address and check SPF and DKIM for 305agentic.com.
+  - Rejected (already covered): "what if the sender is down". The results stay on screen and the page offers the mail-app link.
+
 ## 3.0-pilot.2, 2026-12-05
 
 - **Every question: tap an answer, then Next.** James took the test and got stuck: after "True for me", a second row ("Very true / A bit true") appeared under the first and looked like the same row, so it seemed nothing happened, and other screens jumped ahead on a single tap. Now a tap only marks the answer (it stays highlighted, also when you go back), and a Next button, always in reach at the bottom of the screen, moves on. James asked for the Next button.

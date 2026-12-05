@@ -31,28 +31,41 @@ srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler); PORT = srv.server_address[
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 subprocess.run([sys.executable, str(ROOT / "build.py"), "--endpoint", f"http://127.0.0.1:{PORT}/mail", "--out", str(ROOT / "dist" / "email-test.html")], check=True, capture_output=True)
 sample = json.loads((ROOT / "tests" / "sample-explorer.json").read_text())
-session = {"v": "3", "name": "Sample", "age": "adult", "answers": sample["answers"], "meta": sample["meta"], "pos": 64, "mode": "self", "done": True}
 errors = []
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={"width": 390, "height": 844})
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.goto(f"http://127.0.0.1:{PORT}/")
-    pg.evaluate("s => localStorage.setItem('km3-session', JSON.stringify(s))", session); pg.reload()
-    pg.fill("#email", "bad-address"); pg.click("text=Email me my manual")
-    assert "check the email" in pg.locator(".emailcard [role=status]").inner_text().lower()
+    pg.goto(f"http://127.0.0.1:{PORT}/"); pg.evaluate("localStorage.clear()"); pg.reload()
+    # sign-in: name, email and the 18-or-parent box are required before the test starts
+    pg.click("text=Start the test"); assert "first name" in pg.locator(".signin .err").inner_text().lower()
+    pg.fill("#name", "Sample"); pg.fill("#email", "bad-address"); pg.click("text=Start the test")
+    assert "email" in pg.locator(".signin .err").inner_text().lower(), "bad email must be refused"
+    pg.fill("#email", "tester@example.com"); pg.click("text=Start the test")
+    assert "18 or older" in pg.locator(".signin .err").inner_text(), "the 18-or-parent box is required"
+    assert pg.locator("#age").count() == 0, "no age field"
+    pg.check("#adultok")
     assert not pg.is_checked("#copyowner"), "copy box must start unticked"
-    pg.check("#copyowner")
-    pg.fill("#email", "tester@example.com"); pg.click("text=Email me my manual")
-    pg.wait_for_selector("text=Sent to tester@example.com", timeout=15000)
-    pg.locator(".emailcard").screenshot(path="/tmp/email-card.png")
-    # the link inside the email opens the same manual in view mode
+    pg.check("#copyowner"); pg.screenshot(path="/tmp/signin.png", full_page=True)
+    pg.click("text=Start the test"); pg.wait_for_selector("main.intro")
+    s = pg.evaluate("JSON.parse(localStorage.getItem('km3-session'))")
+    assert s["email"] == "tester@example.com" and "age" not in s and s["copyOwner"] is True
+    # finish: results open and are emailed once, automatically
+    s.update({"answers": sample["answers"], "meta": dict(sample["meta"], name="Sample"), "pos": 72, "done": True})
+    pg.evaluate("s => localStorage.setItem('km3-session', JSON.stringify(s))", s); pg.reload()
+    pg.wait_for_selector(".mailstatus.ok", timeout=15000)
+    assert "tester@example.com" in pg.locator(".mailstatus").inner_text()
+    assert "thank you for taking the test" in pg.locator(".hero").inner_text()
+    pg.screenshot(path="/tmp/results-top.png")
+    n = len(received); pg.reload(); pg.wait_for_selector("main.manual"); pg.wait_for_timeout(800)
+    assert len(received) == n, "results must be emailed only once"
+    # the link inside the email opens the same results in view mode
     req = json.loads(received[-1]["body"])
     pg2 = b.new_page(viewport={"width": 390, "height": 844}); pg2.on("pageerror", lambda e: errors.append(str(e)))
     pg2.goto(f"http://127.0.0.1:{PORT}/#r={req['code']}")
     pg2.wait_for_selector("main.manual")
-    assert "Energetic Explorer" in pg2.locator("h1").inner_text()
-    assert pg2.locator("#copyowner").count() == 0, "no owner copy box in view mode"
+    assert "Energetic Explorer" in pg2.locator(".stylecard h1").inner_text()
+    assert pg2.locator(".mailstatus").count() == 0, "no email in view mode"
     b.close()
 srv.shutdown()
 r = received[-1]

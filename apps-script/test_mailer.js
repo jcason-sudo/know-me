@@ -19,10 +19,10 @@ assert.strictEqual(r.ok, true, JSON.stringify(r));
 assert.strictEqual(t.sent.length, 2);
 const [toPerson, toOwner] = t.sent;
 assert.strictEqual(toPerson.to, 'person@example.com');
-assert.match(toPerson.subject, /^Samscript, your Know Me manual$/); // tags are stripped, letters kept
+assert.match(toPerson.subject, /^Samscript, here are your Know Me results$/); // tags are stripped, letters kept
 assert(!/<script/i.test(toPerson.htmlBody), 'name must be cleaned');
 assert(toPerson.htmlBody.includes('https://example.github.io/know-me/#r=KM3-'), 'manual link missing');
-assert(toPerson.htmlBody.includes('Instructions for an AI') && toPerson.htmlBody.includes('Science index'));
+assert(toPerson.htmlBody.includes('Your AI instructions') && toPerson.htmlBody.includes('The research behind it') && toPerson.htmlBody.includes('305agentic-logo.png') && toPerson.htmlBody.includes('thank you for taking the test'));
 assert.strictEqual(toOwner.to, 'owner@example.com');
 assert(toOwner.body.includes('KM3-') && toOwner.body.includes('person@example.com'));
 // the link in the email opens the same manual

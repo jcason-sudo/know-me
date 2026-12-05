@@ -18,8 +18,8 @@ with sync_playwright() as p:
     pg.goto(URL)
     shot(pg, "00-home")
     pg.fill("#name", "Tester")
-    pg.check("input[value=adult]")
-    pg.click("text=Start")
+    pg.fill("#email", "tester@example.com"); pg.check("#adultok")
+    pg.click("text=Start the test")
     seen = set(); steps = 0
     while steps < 120:
         steps += 1
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     width = pg.evaluate("document.documentElement.scrollWidth")
     text = pg.locator("main.manual").inner_text()
     shot(pg, "90-manual-top")
-    pg.click("text=Send my results")
+    pg.click("text=Send my results to someone")
     code = pg.locator("dialog textarea").input_value()
     shot(pg, "91-send")
     assert "KM3-" in code, "no results code"
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     # friend flow
     pg2 = b.new_page(viewport={"width": 390, "height": 844}); pg2.on("pageerror", lambda e: errors.append(str(e)))
     pg2.goto(URL); pg2.evaluate("localStorage.clear()"); pg2.reload()
-    pg2.fill("#name", "Pal"); pg2.check("input[value=adult]")
+    pg2.fill("#name", "Pal"); pg2.fill("#email", "pal@example.com"); pg2.check("#adultok")
     pg2.click("text=Describe a friend instead"); pg2.fill("#friendof", "Tester"); pg2.click("text=Describe my friend")
     for i in range(10):
         pg2.wait_for_timeout(150)

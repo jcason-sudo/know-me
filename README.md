@@ -1,6 +1,6 @@
 # Know Me
 
-A free personality test: 64 questions in six chapters, about 15 to 20 minutes on a phone. It uses pictures and everyday situations instead of long forms, and it ends with your own personal manual: your five traits and what they mean, how you decide, what drives you, how to work with other people, words you can use, and instructions you can give an AI so it talks to you the way you like.
+A free personality test: 64 questions in six chapters, about 15 to 20 minutes on a phone. It uses pictures and everyday situations instead of long forms, and it ends with your own results: your personality style, your five traits and what they mean, how you decide, what drives you, how to work with other people, words you can use, and instructions you can give an AI so it talks to you the way you like.
 
 | | |
 |---|---|
@@ -20,14 +20,14 @@ Six short chapters, a picture on every screen:
 5. **What matters.** Pick the card that matters most and the one that matters least.
 6. **You and AI.** Pick the AI reply you would rather get.
 
-At the end you see your manual, and you can print it, save it as a PDF, or get it by email. You can also ask a friend to describe you in ten pictures and see their view next to yours.
+You start by signing in with your first name and email. At the end your results open on the screen and are emailed to you, and you can print them or save them as a PDF. You can also ask a friend to describe you in ten pictures and see their view next to yours.
 
 ## Your answers and your privacy
 
 - Your answers stay in your browser.
-- If you ask for your manual by email, your answers (as a short code) and your email address go to the mail sender, which writes the email and sends it. It keeps only a scrambled form of your address for six hours, so the same address can't be flooded with emails. Nothing else is stored.
+- When you finish, your answers (as a short code) and your email address go to the mail sender, which writes the email and sends it once. It keeps only a scrambled form of your address for six hours, so the same address can't be flooded with emails. Nothing else is stored.
 - If you tick "Also send a copy", the person who shared the test gets a short summary and your results code. It starts unticked.
-- Under 18? Take it with a parent's OK.
+- Under 18? Take it with a parent's or guardian's help. The sign-in asks you to confirm that; it never asks your age.
 
 ## Run your own copy
 
@@ -58,7 +58,7 @@ node src/tests/engine_test.js
 | Folder | What it holds |
 |---|---|
 | `index.html` | The test, as one file with the pictures and font inside |
-| `src/` | The source: questions (`content.js`), scoring and manual (`engine.js`), email layout (`mail.js`), screens (`app.js`), pictures, tests |
+| `src/` | The source: questions (`content.js`), scoring and results (`engine.js`), email layout (`mail.js`), screens (`app.js`), pictures, tests |
 | `apps-script/` | The free mail sender for Google Apps Script, with tests |
 | `docs/` | The research index |
 | `tools/` | Small scripts that rebuild `src/science.js` and `apps-script/Engine.gs` |

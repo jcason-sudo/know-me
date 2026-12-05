@@ -1,4 +1,4 @@
-// Know Me v3: turns a manual (from engine.js) into an email with inline styles.
+// Know Me v3: turns a person's results (from engine.js) into an email with inline styles and the 305 Agentic logo.
 // Used by the mail sender (apps-script) and by the tests. Only template text and the
 // person's cleaned first name go into the email, so the sender cannot be used to mail arbitrary text.
 (function (root) {
@@ -34,27 +34,47 @@
     }
   }
 
-  // manual: from KnowMe3Engine.manual(); opts: { name, link, ownerName }
-  function render(manual, opts = {}) {
+  const LOGO_URL = "https://jcason-sudo.github.io/know-me/assets/305agentic-logo.png";
+  const TRAIT_KEYS = ["E", "O", "A", "S", "C"];
+
+  // results: from KnowMe3Engine.manual(); opts: { name, link, logo }
+  function render(results, opts = {}) {
     const name = cleanName(opts.name);
     const link = opts.link || "";
-    const subject = (name ? name + ", your" : "Your") + " Know Me manual";
-    const intro = (name ? "Hi " + esc(name) + "," : "Hi,") + " here is the personal manual from your Know Me test. Each tag like <sup>R4</sup> points to a study listed at the end.";
-    const html = '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#fff">' +
-      '<div style="max-width:640px;margin:0 auto;padding:20px 18px;font-family:Public Sans,Segoe UI,Helvetica,Arial,sans-serif">' +
-      '<p style="margin:0 0 4px;color:' + RED + ';font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Know Me</p>' +
-      '<h1 style="margin:0 0 12px;font-size:24px;line-height:1.2;color:' + INK + '">' + esc(manual.title) + "</h1>" +
-      "<p " + P + ">" + intro + "</p>" +
-      (link ? '<p style="margin:0 0 18px"><a href="' + esc(link) + '" style="display:inline-block;background:' + SLATE + ';color:#fff;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:700">Open your manual with pictures and the style map</a></p>' : "") +
-      manual.sections.map((s, i) => '<h2 style="margin:26px 0 8px;padding-top:8px;border-top:2px solid ' + SLATE + ';font-size:20px;color:' + INK + '">' + (i + 1) + ". " + esc(s.title) + "</h2>" + s.blocks.map(block).join("")).join("") +
-      '<p style="margin:26px 0 0;font-size:13px;color:' + MUTED + '">You got this email because you asked for your Know Me results. Know Me is a pilot test: a first read, not a diagnosis, and not for hiring decisions. Nothing else was sent or stored.</p>' +
+    const w = results.welcome || { greeting: "Hey" + (name ? " " + name : "") + ", thank you for taking the test.", intro: "Here are your results.", style: "", styleLine: "", strengths: [], values: [] };
+    const t = (results.profile && results.profile.traits) || {};
+    const names = { E: "Time with people", O: "Trying new things", A: "Listening and making room", S: "Handling everyday stress", C: "Planning and follow-through" };
+    const subject = (name ? name + ", here are" : "Here are") + " your Know Me results";
+    const chip = (x, bg) => '<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border-radius:999px;background:' + bg + ";color:" + INK + ';font-size:14px;font-weight:700">' + esc(x) + "</span>";
+    const bars = '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:16px 0 6px;font-size:15px">' + TRAIT_KEYS.filter((k) => t[k] && t[k].core != null).map((k) => {
+      const v = t[k].core, wd = Math.max(3, Math.min(100, Math.round((v / 3) * 100)));
+      return '<tr><td style="padding:5px 10px 5px 0;width:44%;color:' + INK + '">' + names[k] + '</td><td style="padding:5px 0"><div style="background:' + SAND + ';height:10px;border-radius:5px"><div style="width:' + wd + "%;height:10px;border-radius:5px;background:" + RED + '"></div></div></td><td style="padding:5px 0 5px 10px;width:34px;text-align:right;color:' + INK + '"><b>' + v.toFixed(1) + "</b></td></tr>";
+    }).join("") + "</table>";
+    const hero = '<p style="margin:0 0 6px;font-size:24px;line-height:1.25;font-weight:800;color:' + INK + '">' + esc(w.greeting) + "</p>" +
+      '<p style="margin:0 0 16px;font-size:17px;line-height:1.5;color:' + SLATE + '">' + esc(w.intro) + "</p>" +
+      (w.style ? '<div style="background:' + SLATE + ';border-radius:16px;padding:18px 18px 12px;margin:0 0 4px">' +
+        '<p style="margin:0 0 4px;color:#F2B8AE;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase">Your personality style</p>' +
+        '<p style="margin:0 0 6px;color:#fff;font-size:26px;line-height:1.2;font-weight:800">' + esc(w.style) + "</p>" +
+        '<p style="margin:0 0 12px;color:#E6ECEE;font-size:16px">' + esc(w.styleLine) + ".</p>" +
+        '<p style="margin:0 0 4px;color:#C9D3D6;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase">Top strengths</p><div>' + w.strengths.map((x) => chip(x, "#fff")).join("") + "</div>" +
+        (w.values.length ? '<p style="margin:6px 0 4px;color:#C9D3D6;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase">What drives you</p><div>' + w.values.map((x) => chip(x, SAND)).join("") + "</div>" : "") +
+        "</div>" : "") + bars +
+      '<p style="margin:0 0 18px;font-size:13px;color:' + MUTED + '">Each trait is your average on a 0 to 3 scale.</p>';
+    const button = link ? '<p style="margin:0 0 22px"><a href="' + esc(link) + '" style="display:inline-block;background:' + RED + ';color:#fff;text-decoration:none;padding:13px 20px;border-radius:12px;font-weight:800;font-size:16px">See your full results online</a></p>' : "";
+    const html = '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F6F5F2">' +
+      '<div style="max-width:640px;margin:0 auto;padding:20px 12px;font-family:Public Sans,Segoe UI,Helvetica,Arial,sans-serif">' +
+      '<div style="background:#fff;border-radius:18px;padding:22px 20px 18px">' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 18px;border-bottom:1px solid ' + LINE + '"><tr><td style="padding:0 0 12px"><img src="' + esc(opts.logo || LOGO_URL) + '" width="134" height="32" alt="305 Agentic" style="display:block;border:0;height:32px;width:134px"></td>' +
+      '<td align="right" style="padding:0 0 12px;color:' + MUTED + ';font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase">Know Me results</td></tr></table>' +
+      hero + button +
+      results.sections.map((s, i) => '<h2 style="margin:26px 0 10px;padding-top:12px;border-top:1px solid ' + LINE + ';font-size:20px;line-height:1.3;color:' + INK + '"><span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:14px;background:' + RED + ';color:#fff;font-size:14px;margin-right:8px">' + (i + 1) + "</span>" + esc(s.title) + "</h2>" + s.blocks.map(block).join("")).join("") +
+      (button ? '<div style="margin-top:22px">' + button + "</div>" : "") +
+      "</div>" +
+      '<p style="margin:16px 8px 0;font-size:12px;line-height:1.5;color:' + MUTED + '">You got this email because you took the Know Me personality test and gave this address. Know Me is a free pilot test by 305 Agentic, Miami: a first read of your tendencies, not a diagnosis, and not for hiring decisions. We keep no copy of your answers. Questions: admin@305agentic.com</p>' +
       "</div></body></html>";
-    const traitsBlock = (manual.sections.find((s) => s.id === "traits") || { blocks: [] }).blocks.find((b) => b.type === "bars");
-    const aiBlock = (manual.sections.find((s) => s.id === "ai") || { blocks: [] }).blocks.find((b) => b.type === "ai");
-    const text = [manual.title, "", (name ? "Hi " + name + ", here" : "Here") + " is the summary of your Know Me manual.", "",
-      ...(traitsBlock ? traitsBlock.items.map((x) => x.label + ": " + Number(x.value).toFixed(1) + " of 3") : []), "",
-      ...(aiBlock ? ["Instructions for an AI:", ...aiBlock.lines.map((l) => "- " + l), ""] : []),
-      link ? "Open your full manual: " + link : "", "", "Know Me is a pilot test: a first read, not a diagnosis."].join("\n");
+    const text = [w.greeting, "", w.intro, "", w.style ? "Your personality style: " + w.style : "", w.strengths.length ? "Top strengths: " + w.strengths.join(", ") : "", w.values.length ? "What drives you: " + w.values.join(", ") : "", "",
+      ...TRAIT_KEYS.filter((k) => t[k] && t[k].core != null).map((k) => names[k] + ": " + t[k].core.toFixed(1) + " of 3"), "",
+      link ? "See your full results online: " + link : "", "", "Know Me is a free pilot test by 305 Agentic: a first read, not a diagnosis."].join("\n");
     return { subject, html, text };
   }
 
@@ -63,8 +83,8 @@
     const p = manual.profile, name = cleanName(opts.name) || "Someone";
     const lines = [name + " finished Know Me and asked for a copy to go to you.", "", "Style: " + (p.style.label || p.style.name)];
     ["E", "O", "A", "S", "C"].forEach((k) => { const t = p.traits[k]; if (t && t.core != null) lines.push(k + ": " + t.core.toFixed(1) + " (" + t.band.label + ")"); });
-    lines.push("", "Results code (rebuild the Word manual with tools/make_manual.js):", opts.code || "");
-    if (opts.link) lines.push("", "Open the manual: " + opts.link);
+    lines.push("", "Results code (paste into \"Open results from a code\" on the test page):", opts.code || "");
+    if (opts.link) lines.push("", "Open their results: " + opts.link);
     return { subject: "Know Me results: " + name, text: lines.join("\n") };
   }
 

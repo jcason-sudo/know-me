@@ -18,6 +18,7 @@ def build(endpoint=None, owner=None, out=None):
         if not f.exists():
             raise SystemExit(f"Missing picture {f}")
         pics[f"question-assets/{pid}.webp"] = "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()
+    pics["305agentic-logo.svg"] = "data:image/svg+xml;base64," + base64.b64encode((ROOT / "assets" / "305agentic-logo.svg").read_bytes()).decode()
     font = base64.b64encode(FONT.read_bytes()).decode()
     css = "@font-face{font-family:'Public Sans';src:url(data:font/woff2;base64," + font + ") format('woff2');font-weight:100 900;font-display:swap}\n" + (ROOT / "style.css").read_text(encoding="utf-8")
     html = html.replace('<link rel="stylesheet" href="style.css">', "<style>" + css + "</style>")

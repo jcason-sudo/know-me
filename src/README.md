@@ -16,9 +16,9 @@ The picture-and-scenario test (research: `../docs/SCIENCE-INDEX.md`, tags like [
 
 Live: https://jcason-sudo.github.io/know-me/
 
-After the test: **Get your manual by email** (with an optional copy to the person who shared the test). A link ending in `#r=KM3-...` opens that manual.
+Before the test: **Sign in to start** (first name, email, and a box for "18 or older, or a parent or guardian is helping me"; no age field). After the test: the results open on screen and are **emailed once, automatically** to that address (with an optional copy to the person who shared the test, ticked at sign-in). A link ending in `#r=KM3-...` opens the same results.
 
-Also on the home screen: **Describe a friend** (ten picture questions about someone else, ends with a `KMF-` code) and **Open results from a code** (paste a `KM3-` code to see that manual).
+Also on the home screen: **Describe a friend** (ten picture questions about someone else, ends with a `KMF-` code) and **Open results from a code** (paste a `KM3-` code to see those results).
 
 ## Files
 
@@ -26,12 +26,12 @@ Also on the home screen: **Describe a friend** (ten picture questions about some
 |---|---|
 | `config.js` | Settings for one copy: who gets copies (`ownerName`) and the mail sender address (`emailEndpoint`) |
 | `content.js` | Every screen: wording, pictures, trait keys, research tags. Edit questions here |
-| `engine.js` | Scoring and the manual text. Used by the app and by the mail sender in `../apps-script` |
-| `mail.js` | Turns a manual into the results email (used by the mail sender in `../apps-script`) |
+| `engine.js` | Scoring and the results text (welcome, style card, sections). Used by the app and by the mail sender in `../apps-script` |
+| `mail.js` | Turns the results into the email, with the 305 Agentic logo (used by the mail sender in `../apps-script`) |
 | `science.js` | Generated from `docs/SCIENCE-INDEX.md` by `python tools/build_science.py`. Do not edit |
 | `app.js`, `style.css`, `index.html` | The screens and the look (white, slate and red, Public Sans) |
 | `build.py` | Makes `dist/know-me-v3.html`, one file with pictures and font inside |
-| `tests/` | `engine_test.js` (300 random answer sets, keying, coverage), `flow_test.py` (phone-size run through every screen, the manual, send and the friend view) and `email_flow_test.py` (email box to the mail sender logic, and the `#r=` manual link) |
+| `tests/` | `engine_test.js` (300 random answer sets, keying, coverage), `flow_test.py` (phone-size run through every screen, the results, send and the friend view) and `email_flow_test.py` (sign-in rules, the automatic email through the mail sender logic, sent once, and the `#r=` link) |
 
 ## Scoring rules
 
@@ -40,7 +40,7 @@ Also on the home screen: **Describe a friend** (ten picture questions about some
 - Scenarios: each answer carries one trait key (for example `{ E: 3 }`). The scenario average is shown as a cross-check ("points the same way" when within 1 point), never averaged into the trait score until the pilot shows the formats agree.
 - Warm-up pairs are a cross-check only.
 - Values: five rounds, each value shown twice; most +1, least -1. Top three are reported.
-- Style map: outgoing = extraversion; change = (openness + 3 - planning) / 2. A score of 1.5 or more counts as outgoing or change. Within 0.3 of the line, the manual says a neighboring style may fit.
+- Style map: outgoing = extraversion; change = (openness + 3 - planning) / 2. A score of 1.5 or more counts as outgoing or change. Within 0.3 of the line, the results name both styles ("Driven Organizer (close to Careful Planner)").
 - Decision style: tags from K1, K2, K4 and K3, tallied; ties are reported as a mix.
 - AI style: reply picks (AI1, AI3, AI6, AI8), need for cognition (AI2, AI9, AI15 reversed), need for closure (AI4, AI7 reversed, AI10), settings (AI11 to AI14). AI5 ("I'd rather get a short answer") is compared with the AI1 pick to spot a said-versus-picked gap.
 - Quality notes: the reading check (Q01) answered as true; all everyday answers on one side; under 2.5 seconds a screen.

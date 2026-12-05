@@ -1,4 +1,4 @@
-// Know Me v3 engine: scores answers and writes the personal manual as plain data.
+// Know Me v3 engine: scores answers and writes the person's results as plain data.
 // The app renders the data as a web page; tools/make_manual.js renders the same data as a Word manual.
 (function (root) {
   "use strict";
@@ -219,8 +219,8 @@
     const p = profile(ans, meta);
     const t = p.traits;
     const ranked = TRAITS.filter((k) => t[k].core != null).sort((a, b) => t[b].core - t[a].core);
-    if (ranked.length < 3) return { title: (name ? name + "'s" : "Your") + " Personal Manual", version: C.version, profile: p, sections: [
-      { id: "snapshot", title: "Not enough answers yet", blocks: [{ type: "p", text: "The manual needs answers to at least three of the five traits in the \"Everyday you\" chapter. Go back and answer a few more, then come back here." }] }] };
+    if (ranked.length < 3) return { title: (name ? name + "'s" : "Your") + " Know Me results", version: C.version, profile: p, welcome: null, sections: [
+      { id: "snapshot", title: "Not enough answers yet", blocks: [{ type: "p", text: "Your results need answers to at least three of the five traits in the \"Everyday you\" chapter. Go back and answer a few more, then come back here." }] }] };
     const top = ranked[0], second = ranked[1], low = ranked[ranked.length - 1];
     const tn = (k) => C.traits[k].name.toLowerCase();
     const sections = [];
@@ -229,17 +229,20 @@
     const strengths = [top, second].map((k) => ({ k, s: T[k][side(t[k].band)].helps[0] }));
     const watch = [T[low][side(t[low].band)].costs[0], T[top][side(t[top].band)].costs[0]];
     const warn = p.quality.filter((q) => !/neighboring style/.test(q));
-    sections.push({ id: "snapshot", title: "The snapshot", blocks: [
-      ...(warn.length ? [{ type: "callout", label: "Read this first", text: warn.join(" ") + " Treat this manual with extra care, or take the test again when you have 12 quiet minutes." }] : []),
-      { type: "lead", text: aiHeadline(p) },
-      { type: "p", text: (p.style.near ? "Your answers sit near a line on the style map: closest to the " + p.style.name + " corner, with the " + p.style.neighbor + " corner next door. Read both in section 7, \"You and other people\", and keep the one that fits. " : "Your answers place you in the " + p.style.name + " corner of the style map: they lean " + p.style.line.split(":")[0] + ". ") + "Your highest score was " + tn(top) + " (" + t[top].core + " of 3) and your lowest was " + tn(low) + " (" + t[low].core + "). Check both with people who know you." },
+    const styleSay = p.style.near
+      ? "Your answers sit between two styles: the " + p.style.name + " and the " + p.style.neighbor + ". Read both in section 7, \"Your style with other people\", and keep the one that sounds like you."
+      : "Your answers point to the " + p.style.name + ": " + p.style.line + ".";
+    sections.push({ id: "snapshot", title: "What your answers show", blocks: [
+      ...(warn.length ? [{ type: "callout", label: "Before you read", text: warn.join(" ") + " Read these results with extra care, or take the test again when you have 20 quiet minutes." }] : []),
+      { type: "lead", text: styleSay },
+      { type: "p", text: "Your strongest trait is " + tn(top) + " (" + t[top].core + " of 3), followed by " + tn(second) + " (" + t[second].core + "). The one you lean on least is " + tn(low) + " (" + t[low].core + "). Check both ends with people who know you: they often spot what we miss." },
       { type: "table", head: ["Strength", "What it looks like"], rows: strengths.map((x) => [C.traits[x.k].name, x.s]) },
       { type: "table", head: ["Watch-out", "What it looks like"], rows: [[C.traits[low].name, watch[0]], [C.traits[top].name, watch[1]]] },
       { type: "note", text: "How to read the numbers: each trait score is your average on a 0 to 3 scale. Know Me is a pilot with no comparison group yet, so a score cannot say what share of people are like you. Codes like E01 point back to the question you answered." }
     ] });
 
     // 2. How personality works
-    sections.push({ id: "how", title: "How personality works", blocks: [
+    sections.push({ id: "how", title: "The science in two minutes", blocks: [
       { type: "p", text: "Psychologists describe personality with five broad traits. The same five show up in many languages and cultures [R1]. No end of a trait is good or bad." },
       { type: "bullets", items: [
         "A trait is an average. Your behavior swings from day to day, and the average across many days is stable [R4].",
@@ -269,7 +272,7 @@
         { type: "callout", label: "Try this", text: lv.tryThis }
       );
     }
-    sections.push({ id: "traits", title: "Your five traits in depth", blocks: traitBlocks });
+    sections.push({ id: "traits", title: "Your five traits, up close", blocks: traitBlocks });
 
     // 4. Situations
     const rows = C.screens.filter((s) => s.format === "scenario" && ans[s.id]).map((s) => {
@@ -283,7 +286,7 @@
       const it = (id) => byId.X1.items.find((x) => x.id === id).label.toLowerCase();
       sitBlocks.push({ type: "p", text: "Bonus: in your to-do list you started with \"" + it(ord[0]) + "\" and left \"" + it(ord[ord.length - 1]) + "\" for last. It is a talking point only; on-screen tasks agree poorly with trait scores [R56]." });
     }
-    sections.push({ id: "situations", title: "Interesting situations", blocks: sitBlocks });
+    sections.push({ id: "situations", title: "You in everyday moments", blocks: sitBlocks });
 
     // 5. Decide
     const d = p.decision; const dBlocks = [];
@@ -314,7 +317,7 @@
     if (d.payoff && d.payoff.tag === "payoff") bring.push("Show the upside and the worst case you would have to live with.");
     else if ((d.payoff && d.payoff.tag === "test") || (d.facts && d.facts.tag === "test")) bring.push("Propose the smallest test that would settle it.");
     dBlocks.splice(1, 0, { type: "bullets", label: "How to bring you a decision", items: bring });
-    sections.push({ id: "decide", title: "How you decide", blocks: dBlocks });
+    sections.push({ id: "decide", title: "How you make decisions", blocks: dBlocks });
 
     // 6. Drives
     const vv = p.values; const vb = [];
@@ -329,7 +332,7 @@
 
     // 7. Others
     const opp = STYLES[p.style.opposite];
-    sections.push({ id: "others", title: "You and other people", blocks: [
+    sections.push({ id: "others", title: "Your style with other people", blocks: [
       { type: "map", style: p.style.key, outgoing: p.style.outgoing, change: p.style.change },
       { type: "p", text: "Style models such as Insights Discovery say people clash most with their opposite style, who can also cover their gaps [R37]. Research has not tested that, and fit research shows that how each person behaves counts for more than how alike two people are [R26], [R27]. Use the map to start a conversation." },
       { type: "table", head: ["Style", "How to work with them"], rows: Object.keys(STYLES).map((k) => [STYLES[k].name + (k === p.style.key ? " (your style)" : k === p.style.opposite ? " (your opposite)" : ""), WORK_WITH[k]]) },
@@ -343,13 +346,13 @@
     ] });
 
     // 8. Scripts
-    sections.push({ id: "scripts", title: "Words you can use", blocks: [
+    sections.push({ id: "scripts", title: "Words that work for you", blocks: [
       { type: "p", text: "Ready-to-say lines built on your answers. Change the words so they sound like you." },
       { type: "table", head: ["Moment", "What you can say"], rows: scripts(p) }
     ] });
 
     // 9. AI
-    sections.push({ id: "ai", title: "Instructions for an AI", blocks: [
+    sections.push({ id: "ai", title: "Your AI instructions", blocks: [
       { type: "p", text: "Paste this block into the custom instructions of ChatGPT, Claude, Gemini or Copilot." },
       { type: "ai", lines: aiLines(p) },
       { type: "p", text: aiNote(p) },
@@ -361,7 +364,7 @@
     ] });
 
     // 10. Check and update
-    sections.push({ id: "check", title: "Check and update this manual", blocks: [
+    sections.push({ id: "check", title: "Make these results yours", blocks: [
       { type: "steps", items: [["Try one idea", "Use one suggestion in a real conversation this week."], ["Ask two people", "Ask two people who know you what fits and what misses [R24], [R25]."], ["Fix the lines", "Rewrite any line that misses in your own words, and share it with your AI tools."], ["Retake the test", "Every six months. Traits shift, and people can change them on purpose [R5], [R6]."]] }
     ] });
 
@@ -371,7 +374,7 @@
       ["A pilot test", "This version has not yet been tested in a study. Scores are a first read until there are norms."],
       ["Research is about averages", "The studies describe thousands of people. Any one person can differ."],
       ["Four styles", "A rough map. Most people sit between styles [R29]."],
-      ["Sharing", "Share this manual only with people you choose. Under 18: share it with a parent's OK."]];
+      ["Sharing", "Share your results only with people you choose. Under 18: share it with a parent's OK."]];
     p.quality.forEach((q) => acc.push(["Answer check", q]));
     sections.push({ id: "accuracy", title: "How accurate this is", blocks: [{ type: "table", head: ["Limit", "What it means"], rows: acc }] });
 
@@ -379,12 +382,20 @@
     const cited = new Set();
     JSON.stringify(sections).replace(/\[(R\d+)\]/g, (_, r) => cited.add(r));
     const list = [...cited].sort((a, b) => +a.slice(1) - +b.slice(1)).filter((r) => SCI[r]);
-    sections.push({ id: "science", title: "Science index", blocks: [
-      { type: "p", text: "The studies behind this manual. The numbers match the full Know Me Science Index." },
+    sections.push({ id: "science", title: "The research behind it", blocks: [
+      { type: "p", text: "The studies behind your results. The numbers match the full Know Me Science Index." },
       { type: "refs", items: list.map((r) => ({ id: r, finding: SCI[r].finding, cite: SCI[r].cite, url: SCI[r].url })) }
     ] });
 
-    return { title: (name ? name + "'s" : "Your") + " Personal Manual: The " + p.style.name, version: C.version, profile: p, sections };
+    const welcome = {
+      greeting: "Hey" + (name ? " " + name : "") + ", thank you for taking the test.",
+      intro: "Here are your results. This is what they say about you, and how they read your strengths, your style and what drives you.",
+      style: p.style.label || p.style.name,
+      styleLine: p.style.near ? "Between two styles: read both and keep the one that fits" : p.style.line.charAt(0).toUpperCase() + p.style.line.slice(1),
+      strengths: [top, second].map((k) => C.traits[k].name),
+      values: p.values.rounds >= 3 ? p.values.top.map((k) => C.values[k].label) : []
+    };
+    return { title: (name ? name + "'s" : "Your") + " Know Me results", subtitle: "The " + (p.style.label || p.style.name), version: C.version, profile: p, welcome, sections };
   }
 
   function zip(a, b) { const n = Math.max(a.length, b.length); const r = []; for (let i = 0; i < n; i++) r.push([a[i] || "", b[i] || ""]); return r; }
