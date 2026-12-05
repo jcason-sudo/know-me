@@ -999,7 +999,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
 
     // 9. AI
     sections.push({ id: "ai", title: "Your AI instructions", blocks: [
-      { type: "p", text: "Paste this block into the custom instructions of ChatGPT, Claude, Gemini or Copilot." },
+      { type: "p", text: "Paste this block into your AI's settings once. The next section shows where, for Claude, ChatGPT, Gemini and Copilot." },
       { type: "ai", lines: aiLines(p) },
       { type: "p", text: aiNote(p) },
       { type: "table", head: ["Task", "Prompt"], rows: [
@@ -1015,7 +1015,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
       { type: "steps", items: [
         ["Save your AI instructions once", "Copy the box in \"Your AI instructions\" above and paste it where your AI keeps standing instructions (see the table below). From then on it applies to every new chat."],
         ["Add a line about your life now", "Under the box, add one or two lines the test can't know: what you do, and what you're working on these weeks."],
-        ["Give it everything for a big project", "Tap \"Print or save as PDF\" on your results page and add the PDF to a Claude Project or a ChatGPT project as a file. The AI can then read all of your results, not just the box."],
+        ["Give it everything for a big project", "Save your results as a PDF (the button on your results page), or use your Word copy if you have one, and add it to a Claude Project or a ChatGPT project as a file. The AI can then read all of your results, not just the box. The file holds every answer you gave, so add it only to an AI account you trust. For everyday use, the box alone is enough."],
         ["Start with a check", "In a new chat, paste: \"Here are my Know Me results. Tell me in three lines how you'll adapt to me, and one thing you think they got wrong.\" Correct anything that misses."],
         ["Keep it current", "When a reply misses, change the one line that caused it. Take the test again every six months."]
       ] },
@@ -1058,6 +1058,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
     const welcome = {
       greeting: "Hey" + (name ? " " + name : "") + ", thank you for taking the test.",
       intro: "Here are your results. This is what they say about you, and how they read your strengths, your style and what drives you.",
+      firstRead: "Know Me is a new test, so treat this as a first read: keep what fits, and question what doesn't with people who know you.",
       style: p.style.label || p.style.name,
       styleLine: p.style.near ? "Between two styles: read both and keep the one that fits" : p.style.line.charAt(0).toUpperCase() + p.style.line.slice(1),
       strengths: [top, second].map((k) => C.traits[k].name),
@@ -1085,7 +1086,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
       switch (s.format) {
         case "statement": return s.text;
         case "picture": return s.scene + " Would you do this?";
-        case "pair": return s.prompt + " " + s.options.map((o) => o.label).join(" or ") + "?";
+        case "pair": return s.prompt + " " + s.options.map((o, i) => (i ? o.label.charAt(0).toLowerCase() + o.label.slice(1) : o.label)).join(" or ") + "?";
         case "bestworst": return "Which matters most and least: " + s.cards.map((k) => C.values[k].label).join(", ") + "?";
         case "reply": return "You asked an AI: \u201c" + s.ask + "\u201d Which reply would you rather get?";
         default: return (s.time ? s.time + ": " : "") + s.prompt;
@@ -1114,8 +1115,10 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
 
   function aiLines(p) {
     const a = p.ai, t = p.traits, L = [];
-    L.push(a.detail === "walkThrough" ? "Walk me through how you got there, then give me your answer." : "Give me the answer first, then a short reason.");
-    if (a.nfc != null) L.push(a.nfc >= 2 ? "I enjoy the reasoning: show your thinking when the question is hard." : a.nfc <= 1 ? "Keep it short and practical. Skip the theory unless I ask." : "Explain the reasoning only when it changes the answer.");
+    // One line for depth, so "answer first" and "show your thinking" never pull against each other (Kimi review, 2026-12-05).
+    const deep = a.nfc != null && a.nfc >= 2, light = a.nfc != null && a.nfc <= 1;
+    if (a.detail === "walkThrough") L.push(light ? "Walk me through how you got there in a few steps, then give me your answer." : "Walk me through how you got there, then give me your answer.");
+    else L.push(deep ? "Give me the answer first. For hard questions, follow it with the reasoning and the trade-offs." : light ? "Give me the answer first, then a short reason. Skip the theory unless I ask." : "Give me the answer first, then a short reason. Explain more only when it changes the answer.");
     L.push(a.pick === "options" || (a.nfcl != null && a.nfcl < 1.2) ? "For choices, show me two or three options and let me choose." : "For choices, give me your pick and say why.");
     L.push(a.feedback === "gentle" ? "When you review my work, start with what works, then what to fix." : "When you review my work, tell me straight what's wrong and how to fix it.");
     const fmt = { table: "Use short tables for updates", bullets: "Use a few bullet points for updates", sentences: "Use a few plain sentences for updates", audio: "Write updates so they read well aloud" }[a.updates];
@@ -1246,7 +1249,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
         '<p style="margin:0 0 4px;color:#C9D3D6;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase">Top strengths</p><div>' + w.strengths.map((x) => chip(x, "#fff")).join("") + "</div>" +
         (w.values.length ? '<p style="margin:6px 0 4px;color:#C9D3D6;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase">What drives you</p><div>' + w.values.map((x) => chip(x, SAND)).join("") + "</div>" : "") +
         "</div>" : "") + bars +
-      '<p style="margin:0 0 18px;font-size:13px;color:' + MUTED + '">Each trait is your average on a 0 to 3 scale.</p>';
+      '<p style="margin:0 0 18px;font-size:13px;color:' + MUTED + '">Each trait is your average on a 0 to 3 scale. ' + esc(w.firstRead || "") + '</p>';
     const button = link ? '<p style="margin:0 0 22px"><a href="' + esc(link) + '" style="display:inline-block;background:' + RED + ';color:#fff;text-decoration:none;padding:13px 20px;border-radius:12px;font-weight:800;font-size:16px">See your full results online</a></p>' : "";
     const html = '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F6F5F2">' +
       '<div style="max-width:640px;margin:0 auto;padding:20px 12px;font-family:Public Sans,Segoe UI,Helvetica,Arial,sans-serif">' +

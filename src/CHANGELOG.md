@@ -12,6 +12,10 @@ James's brief: no "manual"; results written from the person's side, opening with
 - **Two new sections** (James: the results must show how to fill in the AI forms and pass them to Claude, and reflect every question and answer):
   - "Use your results with Claude and other AIs": five steps (save the instructions once, add a line about your life now, give the full PDF to a Claude or ChatGPT project, start with a check, keep it current) and where to paste in Claude, ChatGPT, Gemini and Copilot (menu paths checked against the vendors' help pages, 2026-12-05).
   - "Your answers, question by question": all 64 questions in words, grouped by chapter, with the answer given or "Skipped". On the page and in the Word file; the email points to it online to stay under Gmail's 102 KB clipping limit.
+- Review of the Word results (Kimi K3.1 Pro on Foundry, 6,130 tokens), go with changes, all three taken:
+  - Overtrust: a "first read" line now sits under the trait bars on the page, in the email and on the Word file's first page.
+  - Privacy: the "give it the full PDF" step now says the file holds every answer, to add it only to an AI account you trust, and that the instructions box alone is enough for everyday use.
+  - The AI box no longer says both "answer first, short reason" and "show your thinking"; one depth line is written from both answers.
 - Word file (`tools/make_manual.js`): opens with the same thank-you and an at-a-glance list, says "results" throughout, saves as "<Name> - Know Me results.docx", and puts the 305 Agentic logo in the page header (`tools/add_logo.py`).
 - Review (DeepSeek on Foundry, 1,213 tokens), go with changes:
   - Fixed: the footer now says plainly that the results code carries your answers in coded form.

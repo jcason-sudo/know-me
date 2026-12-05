@@ -320,7 +320,7 @@
           el("span", { class: "chiplabel" }, "Top strengths"), ...w.strengths.map((x) => el("span", { class: "chip" }, x)),
           w.values.length ? el("span", { class: "chiplabel" }, "What drives you") : null, ...w.values.map((x) => el("span", { class: "chip v" }, x)))),
       bars,
-      el("p", { class: "small" }, "Each trait is your average on a 0 to 3 scale. Scroll down for what each one means for you."));
+      el("p", { class: "small" }, "Each trait is your average on a 0 to 3 scale. " + (w.firstRead || "") + " Scroll down for what each one means for you."));
   }
 
   function friendSection(rows, meta) {

@@ -59,7 +59,7 @@
         '<p style="margin:0 0 4px;color:#C9D3D6;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase">Top strengths</p><div>' + w.strengths.map((x) => chip(x, "#fff")).join("") + "</div>" +
         (w.values.length ? '<p style="margin:6px 0 4px;color:#C9D3D6;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase">What drives you</p><div>' + w.values.map((x) => chip(x, SAND)).join("") + "</div>" : "") +
         "</div>" : "") + bars +
-      '<p style="margin:0 0 18px;font-size:13px;color:' + MUTED + '">Each trait is your average on a 0 to 3 scale.</p>';
+      '<p style="margin:0 0 18px;font-size:13px;color:' + MUTED + '">Each trait is your average on a 0 to 3 scale. ' + esc(w.firstRead || "") + '</p>';
     const button = link ? '<p style="margin:0 0 22px"><a href="' + esc(link) + '" style="display:inline-block;background:' + RED + ';color:#fff;text-decoration:none;padding:13px 20px;border-radius:12px;font-weight:800;font-size:16px">See your full results online</a></p>' : "";
     const html = '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F6F5F2">' +
       '<div style="max-width:640px;margin:0 auto;padding:20px 12px;font-family:Public Sans,Segoe UI,Helvetica,Arial,sans-serif">' +
