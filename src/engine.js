@@ -363,10 +363,32 @@
       ] }
     ] });
 
+    // 9b. Use your results with an AI (James, 2026-12-05: explain how to fill in the forms and pass this to Claude)
+    sections.push({ id: "useai", title: "Use your results with Claude and other AIs", blocks: [
+      { type: "p", text: "Your results work best when the AI you use knows them. Here is how to hand them over, from quickest to most complete." },
+      { type: "steps", items: [
+        ["Save your AI instructions once", "Copy the box in \"Your AI instructions\" above and paste it where your AI keeps standing instructions (see the table below). From then on it applies to every new chat."],
+        ["Add a line about your life now", "Under the box, add one or two lines the test can't know: what you do, and what you're working on these weeks."],
+        ["Give it everything for a big project", "Tap \"Print or save as PDF\" on your results page and add the PDF to a Claude Project or a ChatGPT project as a file. The AI can then read all of your results, not just the box."],
+        ["Start with a check", "In a new chat, paste: \"Here are my Know Me results. Tell me in three lines how you'll adapt to me, and one thing you think they got wrong.\" Correct anything that misses."],
+        ["Keep it current", "When a reply misses, change the one line that caused it. Take the test again every six months."]
+      ] },
+      { type: "table", head: ["AI", "Where to paste your instructions"], rows: [
+        ["Claude", "Click your initials (bottom left) > Settings > Instructions for Claude. For a single project: open the project and edit its instructions."],
+        ["ChatGPT", "Settings > Personalization > Custom instructions. On a phone: Settings > Customize ChatGPT."],
+        ["Gemini", "Settings & help > Personal Intelligence > Instructions for Gemini > Add."],
+        ["Microsoft Copilot", "Settings > Personalization > Custom instructions."]
+      ] },
+      { type: "note", text: "Menu names change from time to time. If you can't find these, open the AI's settings and look for \"Instructions\" or \"Personalization\"." }
+    ] });
+
     // 10. Check and update
     sections.push({ id: "check", title: "Make these results yours", blocks: [
       { type: "steps", items: [["Try one idea", "Use one suggestion in a real conversation this week."], ["Ask two people", "Ask two people who know you what fits and what misses [R24], [R25]."], ["Fix the lines", "Rewrite any line that misses in your own words, and share it with your AI tools."], ["Retake the test", "Every six months. Traits shift, and people can change them on purpose [R5], [R6]."]] }
     ] });
+
+    // 10b. Every question and the answer given (James, 2026-12-05: the results must reflect all the questions and answers)
+    sections.push({ id: "answers", title: "Your answers, question by question", blocks: answerBlocks(ans) });
 
     // 11. Accuracy
     const acc = [["Your own answers", "About 60 screens about your recent weeks. A busy month can tilt the results [R4]."],
@@ -396,6 +418,41 @@
       values: p.values.rounds >= 3 ? p.values.top.map((k) => C.values[k].label) : []
     };
     return { title: (name ? name + "'s" : "Your") + " Know Me results", subtitle: "The " + (p.style.label || p.style.name), version: C.version, profile: p, welcome, sections };
+  }
+
+  // Every screen with the question as shown and the answer in words, grouped by chapter.
+  function answerBlocks(ans) {
+    const lab = (s, v) => {
+      if (v == null || (Array.isArray(v) && !v.length)) return "Skipped";
+      const find = (list, id) => (list.find((o) => o.id === id) || {}).label || String(id);
+      switch (s.format) {
+        case "statement": case "picture": { const set = C.twoTap[s.format]; const o = set.second.yes.concat(set.second.no).find((x) => x.value === v); return o ? o.label : String(v); }
+        case "pair": case "choice": case "scenario": return find(s.options, v);
+        case "multi": return v.map((id) => find(s.options, id)).join(" and ");
+        case "bestworst": return "Most: " + C.values[v.best].label + ". Least: " + C.values[v.worst].label + ".";
+        case "reply": { const i = s.replies.findIndex((r) => r.id === v); const r = s.replies[i] || {}; const t = r.text || "the reply with a short table"; return "Reply " + "AB"[i] + ": " + (t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, "") + "..." : t); }
+        case "order": return v.map((id, i) => (i + 1) + ". " + find(s.items, id)).join(", ");
+        default: return String(v);
+      }
+    };
+    const ask = (s) => {
+      switch (s.format) {
+        case "statement": return s.text;
+        case "picture": return s.scene + " Would you do this?";
+        case "pair": return s.prompt + " " + s.options.map((o) => o.label).join(" or ") + "?";
+        case "bestworst": return "Which matters most and least: " + s.cards.map((k) => C.values[k].label).join(", ") + "?";
+        case "reply": return "You asked an AI: \u201c" + s.ask + "\u201d Which reply would you rather get?";
+        default: return (s.time ? s.time + ": " : "") + s.prompt;
+      }
+    };
+    const blocks = [{ type: "p", text: "Every question you saw and the answer you gave, in order. The codes (like E01) match the ones quoted in your results." }];
+    for (const ch of C.chapters) {
+      const list = C.screens.filter((s) => s.chapter === ch.id);
+      if (!list.length) continue;
+      blocks.push({ type: "h3", text: ch.title });
+      blocks.push({ type: "table", head: ["Code", "Question", "Your answer"], rows: list.map((s) => [s.id, ask(s), lab(s, ans[s.id])]) });
+    }
+    return blocks;
   }
 
   function zip(a, b) { const n = Math.max(a.length, b.length); const r = []; for (let i = 0; i < n; i++) r.push([a[i] || "", b[i] || ""]); return r; }
