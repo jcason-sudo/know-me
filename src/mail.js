@@ -61,7 +61,7 @@
   // Short note for the person who shared the test (only when the test-taker ticked the box).
   function ownerNote(manual, opts = {}) {
     const p = manual.profile, name = cleanName(opts.name) || "Someone";
-    const lines = [name + " finished Know Me and asked for a copy to go to you.", "", "Style: " + p.style.name];
+    const lines = [name + " finished Know Me and asked for a copy to go to you.", "", "Style: " + (p.style.label || p.style.name)];
     ["E", "O", "A", "S", "C"].forEach((k) => { const t = p.traits[k]; if (t && t.core != null) lines.push(k + ": " + t.core.toFixed(1) + " (" + t.band.label + ")"); });
     lines.push("", "Results code (rebuild the Word manual with tools/make_manual.js):", opts.code || "");
     if (opts.link) lines.push("", "Open the manual: " + opts.link);

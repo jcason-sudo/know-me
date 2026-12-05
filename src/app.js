@@ -300,7 +300,7 @@
 
   function sendModal(m) {
     const p = m.profile;
-    const lines = ["Know Me v3 results for " + (S.name || "me"), "", "Style: " + p.style.name];
+    const lines = ["Know Me v3 results for " + (S.name || "me"), "", "Style: " + (p.style.label || p.style.name)];
     ["E", "O", "A", "S", "C"].forEach((k) => { const t = p.traits[k]; if (t.core != null) lines.push(C.traits[k].name + ": " + t.core.toFixed(1) + " (" + t.band.label + ")"); });
     if (p.values.rounds >= 3) lines.push("Top values: " + p.values.top.map((k) => C.values[k].label).join(", "));
     lines.push("", "Code (lets the sender rebuild the full manual):", E.encode(S.answers, S.meta));

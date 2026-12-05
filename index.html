@@ -842,8 +842,14 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
     const E = t.E.core ?? 1.5, O = t.O.core ?? 1.5, Cc = t.C.core ?? 1.5;
     const change = (O + (3 - Cc)) / 2;
     const out = E >= 1.5, chg = change >= 1.5;
-    const key = out ? (chg ? "explorer" : "organizer") : (chg ? "inventor" : "planner");
-    return { key, outgoing: r1(E), change: r1(change), ...STYLES[key] };
+    const pick = (o, c) => o ? (c ? "explorer" : "organizer") : (c ? "inventor" : "planner");
+    const key = pick(out, chg);
+    // Near a line of the map (within 0.3): name the neighbour on the closer line, so a 1.6 is not sold as "outgoing" (James's dad's result, 2026-12-05).
+    const dE = Math.abs(E - 1.5), dC = Math.abs(change - 1.5);
+    const near = dE < 0.3 || dC < 0.3;
+    const neighbor = near ? STYLES[dE <= dC ? pick(!out, chg) : pick(out, !chg)].name : null;
+    const label = near ? STYLES[key].name + " (close to " + neighbor + ")" : STYLES[key].name;
+    return { key, outgoing: r1(E), change: r1(change), near, neighbor, label, ...STYLES[key] };
   }
 
   function valueScores(ans) {
@@ -1012,7 +1018,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
     sections.push({ id: "snapshot", title: "The snapshot", blocks: [
       ...(warn.length ? [{ type: "callout", label: "Read this first", text: warn.join(" ") + " Treat this manual with extra care, or take the test again when you have 12 quiet minutes." }] : []),
       { type: "lead", text: aiHeadline(p) },
-      { type: "p", text: "Your answers place you in the " + p.style.name + " corner of the style map: they lean " + p.style.line.split(":")[0] + ". Your highest score was " + tn(top) + " (" + t[top].core + " of 3) and your lowest was " + tn(low) + " (" + t[low].core + "). Check both with people who know you." },
+      { type: "p", text: (p.style.near ? "Your answers sit near a line on the style map: closest to the " + p.style.name + " corner, with the " + p.style.neighbor + " corner next door. Read both in section 7, \"You and other people\", and keep the one that fits. " : "Your answers place you in the " + p.style.name + " corner of the style map: they lean " + p.style.line.split(":")[0] + ". ") + "Your highest score was " + tn(top) + " (" + t[top].core + " of 3) and your lowest was " + tn(low) + " (" + t[low].core + "). Check both with people who know you." },
       { type: "table", head: ["Strength", "What it looks like"], rows: strengths.map((x) => [C.traits[x.k].name, x.s]) },
       { type: "table", head: ["Watch-out", "What it looks like"], rows: [[C.traits[low].name, watch[0]], [C.traits[top].name, watch[1]]] },
       { type: "note", text: "How to read the numbers: each trait score is your average on a 0 to 3 scale. Know Me is a pilot with no comparison group yet, so a score cannot say what share of people are like you. Codes like E01 point back to the question you answered." }
@@ -1550,7 +1556,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
 
   function sendModal(m) {
     const p = m.profile;
-    const lines = ["Know Me v3 results for " + (S.name || "me"), "", "Style: " + p.style.name];
+    const lines = ["Know Me v3 results for " + (S.name || "me"), "", "Style: " + (p.style.label || p.style.name)];
     ["E", "O", "A", "S", "C"].forEach((k) => { const t = p.traits[k]; if (t.core != null) lines.push(C.traits[k].name + ": " + t.core.toFixed(1) + " (" + t.band.label + ")"); });
     if (p.values.rounds >= 3) lines.push("Top values: " + p.values.top.map((k) => C.values[k].label).join(", "));
     lines.push("", "Code (lets the sender rebuild the full manual):", E.encode(S.answers, S.meta));
