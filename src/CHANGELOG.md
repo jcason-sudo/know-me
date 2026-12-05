@@ -1,5 +1,9 @@
 # v3 changelog
 
+## 3.0-pilot.2, 2026-12-05
+
+- Home screen: "Know Me personality test", and the time now says 64 questions, about 15 to 20 minutes (was "about 12 minutes"). James found 12 minutes too short. The old figure came from v1's pace of about 12 seconds per simple statement; v3 has scenarios, best-and-worst picks and message replies that take longer. Estimate by format: about 15 to 16 minutes plus reading. The page records real time per person (`meta.seconds`), so the first pilot results will confirm it.
+
 ## 3.0-pilot.1 + email, 2026-12-05
 
 - Results page: "Get your manual by email" box, with an optional copy to the person who shared the test (`config.js`); the copy box starts unticked. Without a mail sender it opens the person's own mail app.

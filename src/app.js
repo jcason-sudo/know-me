@@ -57,9 +57,9 @@
       el("textarea", { id: "codein", class: "input", rows: "3", placeholder: "Paste a code that starts with KM3-" }),
       btn("Show the manual", () => { try { const d = E.decode(document.getElementById("codein").value); S = { name: d.m && d.m.name, answers: d.a, meta: d.m || {}, mode: "view" }; results(); } catch (e) { document.getElementById("codemsg").textContent = "That code didn't work. Check that it starts with KM3- and was copied whole."; } }, "secondary"), el("p", { id: "codemsg", class: "err", role: "alert" }));
     view(el("main", { class: "home" },
-      el("p", { class: "kicker" }, "Know Me"),
-      el("h1", {}, "How you work, decide and get along, in about 12 minutes"),
-      el("p", { class: "lead" }, "Six short chapters with pictures and everyday moments. At the end you get your own manual: your traits, what drives you, how to work with others, and instructions you can give an AI."),
+      el("p", { class: "kicker" }, "Know Me personality test"),
+      el("h1", {}, "How you work, decide and get along"),
+      el("p", { class: "lead" }, "64 questions in six chapters, with pictures and everyday moments. It takes about 15 to 20 minutes, and you can stop and pick up later on the same device. At the end you get your own manual: your traits, what drives you, how to work with others, and instructions you can give an AI."),
       el("ul", { class: "facts" }, el("li", {}, "No right or wrong answers"), el("li", {}, "Your answers stay on this device unless you choose to email or send them"), el("li", {}, "Based on the Big Five, the best-tested model of personality")),
       saved && saved.pos >= 0 && saved.mode !== "view" ? el("div", { class: "resume" }, el("p", {}, "You have a test in progress for " + saved.name + "."), btn("Pick up where I left off", () => { S = saved; next(true); }, "primary"), btn("Start over", () => { clearSaved(); home(); }, "link")) : null,
       el("label", { for: "name", class: "label" }, "First name"), name, age, err,

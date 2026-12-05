@@ -1,6 +1,6 @@
 # Know Me
 
-A free personality test that takes about 12 minutes on a phone. It uses pictures and everyday situations instead of long forms, and it ends with your own personal manual: your five traits and what they mean, how you decide, what drives you, how to work with other people, words you can use, and instructions you can give an AI so it talks to you the way you like.
+A free personality test: 64 questions in six chapters, about 15 to 20 minutes on a phone. It uses pictures and everyday situations instead of long forms, and it ends with your own personal manual: your five traits and what they mean, how you decide, what drives you, how to work with other people, words you can use, and instructions you can give an AI so it talks to you the way you like.
 
 | | |
 |---|---|
