@@ -32,23 +32,25 @@ with sync_playwright() as p:
         if fmt == "intro":
             pg.locator("button.primary").first.click(); continue
         if fmt in ("statement", "picture"):
-            pg.locator(".row .btn").first.click(); pg.wait_for_timeout(80)
-            if "Quick check" in main.inner_text():
-                pg.locator(".row .btn").nth(1).click(); pg.wait_for_timeout(80)
-            pg.locator(".row.second .btn").first.click(); pg.wait_for_timeout(300); continue
+            assert pg.locator("button.next").is_disabled(), "Next must wait for an answer"
+            k = 3 if "Quick check" in main.inner_text() else 0
+            pg.locator(".stack.four .btn").nth(k).click(); pg.wait_for_timeout(60)
+            assert pg.locator(".stack.four .btn.on").count() == 1, "answer not marked"
+            assert main.get_attribute("class") == cls, "moved on before Next"
+            pg.click("button.next"); continue
         if fmt == "pair":
-            pg.locator(".card").first.click(); pg.wait_for_timeout(300); continue
+            pg.locator(".card").first.click(); pg.click("button.next"); continue
         if fmt in ("scenario", "choice"):
-            pg.locator(".stack .btn").first.click(); pg.wait_for_timeout(300); continue
+            pg.locator(".stack .btn").first.click(); pg.click("button.next"); continue
         if fmt == "multi":
-            pg.locator(".stack .btn").nth(0).click(); pg.locator(".stack .btn").nth(2).click(); pg.click("text=Next"); continue
+            pg.locator(".stack .btn").nth(0).click(); pg.locator(".stack .btn").nth(2).click(); pg.click("button.next"); continue
         if fmt == "bestworst":
-            pg.locator(".vcard").nth(0).click(); pg.locator(".vcard").nth(3).click(); pg.wait_for_timeout(600); continue
+            pg.locator(".vcard").nth(0).click(); pg.locator(".vcard").nth(3).click(); pg.click("button.next"); continue
         if fmt == "reply":
-            pg.locator(".reply").first.click(); pg.wait_for_timeout(400); continue
+            pg.locator(".reply").first.click(); pg.click("button.next"); continue
         if fmt == "order":
             for i in range(6): pg.locator(".order").nth(i).click()
-            shot(pg, "order-done"); pg.click("text=Done"); continue
+            shot(pg, "order-done"); pg.click("button.next"); continue
         raise SystemExit("Unknown screen " + cls)
     assert pg.locator("main.manual").count(), "manual did not appear"
     secs = pg.locator("main.manual section").count()
@@ -69,7 +71,7 @@ with sync_playwright() as p:
     for i in range(10):
         pg2.wait_for_timeout(150)
         if i == 0: shot(pg2, "93-friend")
-        pg2.locator(".row .btn").nth(1).click(); pg2.wait_for_timeout(60); pg2.locator(".row.second .btn").first.click(); pg2.wait_for_timeout(300)
+        pg2.locator(".stack.four .btn").nth(1).click(); pg2.click("button.next"); pg2.wait_for_timeout(150)
     fcode = pg2.locator("textarea").input_value()
     assert fcode.startswith("KMF-"), "no friend code"
     pg.click("text=Add a friend's view"); pg.fill("#fcode", fcode); pg.click("text=Show their view")

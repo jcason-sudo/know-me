@@ -2,6 +2,10 @@
 
 ## 3.0-pilot.2, 2026-12-05
 
+- **Every question: tap an answer, then Next.** James took the test and got stuck: after "True for me", a second row ("Very true / A bit true") appeared under the first and looked like the same row, so it seemed nothing happened, and other screens jumped ahead on a single tap. Now a tap only marks the answer (it stays highlighted, also when you go back), and a Next button, always in reach at the bottom of the screen, moves on. James asked for the Next button.
+- **True/false and picture questions show all four answers at once** (very true, a bit true, not really, not at all; pictures: very likely, maybe, probably not, not at all). James picked this over keeping two steps plus Next. Scores are unchanged (3, 2, 1, 0) and there is still no middle answer. Trade-off: the two-step "branching" method [R38], [R39] is dropped; four fully labelled options sit in the range where reliability levels off [R40].
+- Reading check now says "tap Not at all".
+
 - Home screen: "Know Me personality test", and the time now says 64 questions, about 15 to 20 minutes (was "about 12 minutes"). James found 12 minutes too short. The old figure came from v1's pace of about 12 seconds per simple statement; v3 has scenarios, best-and-worst picks and message replies that take longer. Estimate by format: about 15 to 16 minutes plus reading. The page records real time per person (`meta.seconds`), so the first pilot results will confirm it.
 
 ## 3.0-pilot.1 + email, 2026-12-05

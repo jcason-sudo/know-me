@@ -1,4 +1,4 @@
-// Know Me v3 app: home, chapters, six answer formats, results manual, send, print, friend view.
+// Know Me v3 app: home, chapters, nine answer formats (tap an answer, then Next), results manual, send, print, friend view.
 (function () {
   "use strict";
   const C = globalThis.KnowMe3Content, E = globalThis.KnowMe3Engine, CFG = globalThis.KnowMe3Config || {};
@@ -99,45 +99,59 @@
       ...body,
       s.format !== "order" ? btn("Skip this one", () => { delete S.answers[s.id]; next(); }, "link skip") : null);
   }
-  const answer = (id, v, delay = 220) => { S.answers[id] = v; save(); setTimeout(next, delay); };
-
   function render(s) {
-    const R = { statement: twoTapScreen, picture: twoTapScreen, pair: pairScreen, scenario: choiceScreen, choice: choiceScreen, multi: multiScreen, bestworst: bestWorstScreen, reply: replyScreen, order: orderScreen }[s.format];
+    const R = { statement: fourScreen, picture: fourScreen, pair: pairScreen, scenario: choiceScreen, choice: choiceScreen, multi: multiScreen, bestworst: bestWorstScreen, reply: replyScreen, order: orderScreen }[s.format];
     view(R(s));
   }
 
-  function twoTapScreen(s) {
+  // One answer, then Next (James, 2026-12-05): a tap only marks the choice; nothing moves on until the person taps Next.
+  function picker(s, initial, cls = "stack") {
+    let cur = initial == null ? null : initial;
+    const go = btn("Next →", () => { if (cur == null) return; S.answers[s.id] = cur; save(); next(); }, "primary next");
+    go.disabled = cur == null;
+    const box = el("div", { class: cls, role: "radiogroup", "aria-label": "Your answer" });
+    const choose = (b, v) => {
+      cur = v; go.disabled = false;
+      box.querySelectorAll("button").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); });
+      go.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    const option = (tag, attrs, v, ...kids) => {
+      const b = el(tag, Object.assign({ type: "button", role: "radio", "aria-checked": String(cur === v) }, attrs), ...kids);
+      if (cur === v) b.classList.add("on");
+      b.addEventListener("click", () => choose(b, v));
+      return b;
+    };
+    return { box, go, option };
+  }
+
+  function fourScreen(s) {
     const set = C.twoTap[s.format];
-    const second = el("div", { class: "row second", hidden: true });
-    const first = el("div", { class: "row" }, set.first.map((f) => btn(f.label, (ev) => {
-      first.querySelectorAll(".btn").forEach((b) => b.classList.toggle("on", b === ev.currentTarget));
-      second.hidden = false;
-      second.replaceChildren(...set.second[f.id].map((o) => btn(o.label, (e2) => { e2.currentTarget.classList.add("on"); answer(s.id, o.value); }, "choice")));
-      second.querySelector(".btn").focus();
-    }, "choice")));
-    const prior = S.answers[s.id];
+    const opts = set.second.yes.concat(set.second.no);
+    const prior = typeof S.answers[s.id] === "number" ? S.answers[s.id] : null;
+    const P = picker(s, prior, "stack four");
+    P.box.append(...opts.map((o) => P.option("button", { class: "btn choice" }, o.value, o.label)));
     const q = s.format === "picture" && S.mode === "friend" ? "Would " + S.friendOf + " do this?" : s.text;
     return frame(s, picture(s.img, s.alt),
       s.format === "picture" ? el("p", { class: "scene" }, s.scene) : el("p", { class: "sub" }, s.check ? "Quick check" : "Think about the last month."),
-      el("h2", { class: "q" }, q), first, second,
-      typeof prior === "number" ? el("p", { class: "small" }, "You answered this before. Tap again to change it.") : null);
+      el("h2", { class: "q" }, q), P.box, P.go);
   }
 
   function pairScreen(s) {
     const hasImgs = s.options.every((o) => o.img);
-    return frame(s, !hasImgs && s.img ? picture(s.img, s.alt) : null, el("h2", { class: "q" }, s.prompt), s.sub ? el("p", { class: "sub" }, s.sub) : null,
-      el("div", { class: hasImgs ? "pair" : "stack" }, s.options.map((o) => el("button", { type: "button", class: "card" + (S.answers[s.id] === o.id ? " on" : ""), onclick: (e) => { e.currentTarget.classList.add("on"); answer(s.id, o.id); } },
-        o.img ? picture(o.img, o.alt, "cardpic") : null, el("span", {}, o.label)))));
+    const P = picker(s, S.answers[s.id], hasImgs ? "pair" : "stack");
+    P.box.append(...s.options.map((o) => P.option("button", { class: "card" }, o.id, o.img ? picture(o.img, o.alt, "cardpic") : null, el("span", {}, o.label))));
+    return frame(s, !hasImgs && s.img ? picture(s.img, s.alt) : null, el("h2", { class: "q" }, s.prompt), s.sub ? el("p", { class: "sub" }, s.sub) : null, P.box, P.go);
   }
 
   function choiceScreen(s) {
-    return frame(s, picture(s.img, s.alt), s.time ? el("p", { class: "kicker" }, s.time) : null, el("h2", { class: "q" }, s.prompt),
-      el("div", { class: "stack" }, s.options.map((o) => btn(o.label, (e) => { e.currentTarget.classList.add("on"); answer(s.id, o.id); }, "choice" + (S.answers[s.id] === o.id ? " on" : "")))));
+    const P = picker(s, S.answers[s.id]);
+    P.box.append(...s.options.map((o) => P.option("button", { class: "btn choice" }, o.id, o.label)));
+    return frame(s, picture(s.img, s.alt), s.time ? el("p", { class: "kicker" }, s.time) : null, el("h2", { class: "q" }, s.prompt), P.box, P.go);
   }
 
   function multiScreen(s) {
     const picked = new Set(S.answers[s.id] || []);
-    const go = btn("Next", () => { S.answers[s.id] = [...picked]; save(); next(); }, "primary");
+    const go = btn("Next →", () => { S.answers[s.id] = [...picked]; save(); next(); }, "primary next");
     go.disabled = picked.size === 0;
     const list = el("div", { class: "stack" }, s.options.map((o) => {
       const b = btn(o.label, () => {
@@ -151,35 +165,40 @@
   }
 
   function bestWorstScreen(s) {
-    const st = { best: null, worst: null };
-    const prompt = el("h2", { class: "q" }, "Which matters most to you right now?");
+    const prev = S.answers[s.id] || {};
+    const st = { best: prev.best || null, worst: prev.worst || null };
+    const prompt = el("h2", { class: "q" });
+    const go = btn("Next →", () => { if (!st.best || !st.worst) return; S.answers[s.id] = { best: st.best, worst: st.worst }; save(); next(); }, "primary next");
     const cards = el("div", { class: "cards" });
-    const draw = () => cards.replaceChildren(...s.cards.map((k) => {
-      const v = C.values[k];
-      const tag = st.best === k ? el("b", { class: "tag most" }, "MOST") : st.worst === k ? el("b", { class: "tag least" }, "LEAST") : null;
-      return el("button", { type: "button", class: "vcard" + (st.best === k || st.worst === k ? " on" : ""), onclick: () => {
-        if (st.best === k) st.best = null; else if (st.worst === k) st.worst = null;
-        else if (!st.best) st.best = k; else if (!st.worst) st.worst = k;
-        prompt.textContent = st.best ? "Which matters least?" : "Which matters most to you right now?";
-        draw();
-        if (st.best && st.worst) answer(s.id, { best: st.best, worst: st.worst }, 450);
-      } }, tag, picture(v.img, v.alt, "cardpic"), el("span", {}, v.label));
-    }));
+    const draw = () => {
+      prompt.textContent = !st.best ? "Which matters most to you right now?" : !st.worst ? "Which matters least?" : "Most and least picked. Tap Next.";
+      go.disabled = !(st.best && st.worst);
+      cards.replaceChildren(...s.cards.map((k) => {
+        const v = C.values[k];
+        const tag = st.best === k ? el("b", { class: "tag most" }, "MOST") : st.worst === k ? el("b", { class: "tag least" }, "LEAST") : null;
+        return el("button", { type: "button", class: "vcard" + (st.best === k || st.worst === k ? " on" : ""), onclick: () => {
+          if (st.best === k) st.best = null; else if (st.worst === k) st.worst = null;
+          else if (!st.best) st.best = k; else if (!st.worst) st.worst = k;
+          draw();
+          if (st.best && st.worst) go.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        } }, tag, picture(v.img, v.alt, "cardpic"), el("span", {}, v.label));
+      }));
+    };
     draw();
     const round = C.screens.filter((x) => x.format === "bestworst").indexOf(s) + 1;
-    return frame(s, el("p", { class: "kicker" }, "Round " + round + " of 5"), prompt, el("p", { class: "sub" }, "Tap one card for most, then another for least. Tap again to undo."), cards);
+    return frame(s, el("p", { class: "kicker" }, "Round " + round + " of 5"), prompt, el("p", { class: "sub" }, "Tap one card for most, then another for least. Tap again to undo."), cards, go);
   }
 
   function replyScreen(s) {
     const body = (r) => r.table ? el("table", { class: "mini" }, r.table.map((row, i) => el("tr", {}, row.map((c) => el(i === 0 ? "th" : "td", {}, c))))) : el("span", {}, r.text);
-    return frame(s, el("div", { class: "chat" }, el("span", { class: "who" }, "You asked an AI:"), el("b", {}, s.ask)), el("h2", { class: "q" }, "Which reply would you rather get?"),
-      el("div", { class: "stack" }, s.replies.map((r, i) => el("button", { type: "button", class: "reply" + (S.answers[s.id] === r.id ? " on" : ""), onclick: (e) => { e.currentTarget.classList.add("on"); answer(s.id, r.id, 300); } },
-        el("b", {}, "Reply " + "AB"[i]), body(r)))));
+    const P = picker(s, S.answers[s.id]);
+    P.box.append(...s.replies.map((r, i) => P.option("button", { class: "reply" }, r.id, el("b", {}, "Reply " + "AB"[i]), body(r))));
+    return frame(s, el("div", { class: "chat" }, el("span", { class: "who" }, "You asked an AI:"), el("b", {}, s.ask)), el("h2", { class: "q" }, "Which reply would you rather get?"), P.box, P.go);
   }
 
   function orderScreen(s) {
     const order = [];
-    const go = btn("Done", () => { S.answers[s.id] = order.slice(); save(); next(); }, "primary"); go.disabled = true;
+    const go = btn("Done →", () => { S.answers[s.id] = order.slice(); save(); next(); }, "primary next"); go.disabled = true;
     const list = el("div", { class: "stack" });
     const draw = () => { list.replaceChildren(...s.items.map((it) => {
       const n = order.indexOf(it.id);

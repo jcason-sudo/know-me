@@ -7,7 +7,7 @@
 (function (root) {
   "use strict";
 
-  const version = "3.0-pilot.1";
+  const version = "3.0-pilot.2";
 
   const chapters = [
     { id: "warm", title: "Warm-up", intro: "Two quick picks to get going. There are no right answers." },
@@ -19,7 +19,7 @@
     { id: "bonus", title: "Bonus", intro: "One quick extra, just for fun. It is not scored." }
   ];
 
-  // Two-tap answer sets. Values run 0 to 3.
+  // Answer sets: shown as four answers on one screen, then Next (3.0-pilot.2). Values run 0 to 3.
   const twoTap = {
     statement: {
       first: [{ id: "yes", label: "True for me" }, { id: "no", label: "Not true" }],
@@ -91,7 +91,7 @@
     P("C04", "C", 1, "Before going out, someone gets their coat, bag and shoes ready early.", "t15", "A coat, bag and shoes sit near a front door."),
     S("A02", "A", -1, "When someone disagrees with me, I decide they're wrong before I hear them out.", "t07", "Two people face one another across a pair of clay shapes."),
     S("O02", "O", -1, "I stick with my usual way, even when a new way looks just as good.", "t17", "Two different jar openers lie beside the same closed jar."),
-    { id: "Q01", chapter: "everyday", format: "statement", check: true, text: "To show you're reading, tap Not true for this one.", img: "p07", alt: "Closed notebooks sit on an empty meeting table." },
+    { id: "Q01", chapter: "everyday", format: "statement", check: true, text: "To show you're reading, tap Not at all for this one.", img: "p07", alt: "Closed notebooks sit on an empty meeting table." },
     P("S04", "S", 1, "The copier jams and everyone around it gets frustrated. One person stays calm.", "t23", "Three people gather around a copier with paper caught inside."),
     S("C03", "C", -1, "When I put a task off, I forget to go back to it.", "t14", "A wooden stool stands beside tools and unfinished pieces."),
     S("E03", "E", 1, "Time with people gives me energy.", "t05", "Three friends stand near the coat hooks after a visit."),

@@ -35,7 +35,7 @@ Also on the home screen: **Describe a friend** (ten picture questions about some
 
 ## Scoring rules
 
-- Two-tap answers: very true 3, a bit true 2, not really 1, not at all 0. Pictures: very likely 3, maybe 2, probably not 1, not at all 0. Reverse-worded items (`dir: -1`) are flipped (3 minus the answer). Ten of 25 trait items are reversed.
+- Four answers on one screen, then Next (was two taps until 3.0-pilot.2): very true 3, a bit true 2, not really 1, not at all 0. Pictures: very likely 3, maybe 2, probably not 1, not at all 0. Reverse-worded items (`dir: -1`) are flipped (3 minus the answer). Ten of 25 trait items are reversed.
 - A trait score is the average of its 3 statements and 2 pictures, on 0 to 3. Bands: 2.4 and up near the top, 1.8 above the middle, 1.2 near the middle, 0.6 below the middle, under 0.6 near the bottom.
 - Scenarios: each answer carries one trait key (for example `{ E: 3 }`). The scenario average is shown as a cross-check ("points the same way" when within 1 point), never averaged into the trait score until the pilot shows the formats agree.
 - Warm-up pairs are a cross-check only.
