@@ -61,7 +61,7 @@ with sync_playwright() as p:
     code = pg.locator("dialog textarea").input_value()
     shot(pg, "91-send")
     assert "KM3-" in code, "no results code"
-    pg.click("dialog >> text=Close")
+    pg.click("dialog >> button:has-text(\"Close\")")
     pg.evaluate("window.scrollTo(0, document.body.scrollHeight*0.35)"); shot(pg, "92-manual-mid")
     # friend flow
     pg2 = b.new_page(viewport={"width": 390, "height": 844}); pg2.on("pageerror", lambda e: errors.append(str(e)))
