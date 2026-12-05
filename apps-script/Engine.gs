@@ -1098,6 +1098,8 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
       blocks.push({ type: "h3", text: ch.title });
       blocks.push({ type: "table", head: ["Code", "Question", "Your answer"], rows: list.map((s) => [s.id, ask(s), lab(s, ans[s.id])]) });
     }
+    const skipped = C.screens.filter((s) => ans[s.id] == null || (Array.isArray(ans[s.id]) && !ans[s.id].length)).length;
+    blocks.push({ type: "note", text: skipped ? "You skipped " + skipped + (skipped === 1 ? " question" : " questions") + ". Skipped questions don't count toward any score." : "You answered all " + C.screens.length + " questions." });
     return blocks;
   }
 
