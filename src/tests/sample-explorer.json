@@ -1,0 +1,9 @@
+{"name":"Sample (Energetic Explorer)","note":"Made-up answers shaped like an outgoing, curious person with middle planning. Used for tests only.",
+ "answers":{"W01":"a","W02":"a",
+ "E01":3,"C01":2,"O04":3,"A01":3,"S01":3,"E04":3,"O01":3,"C02":2,"A04":1,"S02":1,"E02":0,"C04":1,"A02":1,"O02":1,"Q01":0,"S04":2,"C03":2,"E03":3,"O05":1,"A03":3,"S03":1,"E05":1,"O03":3,"C05":2,"A05":3,"S05":2,
+ "D1":"a","D2":"d","D3":"c","D4":"b","D5":"a","D6":"a","D7":"b","D8":"b",
+ "K1":"e","K2":"b","K3":"b","K4":"c","K5":"b","K6":"c","K7":["a","c"],
+ "V1":{"best":"selfDirection","worst":"security"},"V2":{"best":"stimulation","worst":"tradition"},"V3":{"best":"selfDirection","worst":"conformity"},"V4":{"best":"achievement","worst":"tradition"},"V5":{"best":"benevolence","worst":"power"},
+ "AI1":"a","AI2":3,"AI3":"a","AI4":2,"AI5":3,"AI6":"a","AI7":1,"AI8":"a","AI9":3,"AI10":1,"AI11":"a","AI12":"a","AI13":"a","AI14":"a",
+ "X1":["recipe","call","plan","email","bill","door"]},
+ "meta":{"name":"Sample","seconds":690,"screens":63}}

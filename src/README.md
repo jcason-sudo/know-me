@@ -1,0 +1,64 @@
+# Know Me v3
+
+The picture-and-scenario test (research: `../docs/SCIENCE-INDEX.md`, tags like [R44]).
+
+## The test
+
+| Chapter | Screens | Format |
+|---|---|---|
+| 1. Warm-up | 2 | Picture pairs (cross-check only) |
+| 2. Everyday you | 26 | 15 "true for me" statements, 10 "would you do this?" pictures, 1 reading check |
+| 3. A day in your life | 8 | "What would you do here?" scenarios |
+| 4. How you decide | 7 | Choices and one pair |
+| 5. What matters | 5 | Most and least value cards |
+| 6. You and AI | 15 | Reply picks, thinking-style statements, settings |
+| Bonus | 1 | Tap six chores in order (not scored) |
+
+Live: https://jcason-sudo.github.io/know-me/
+
+After the test: **Get your manual by email** (with an optional copy to the person who shared the test). A link ending in `#r=KM3-...` opens that manual.
+
+Also on the home screen: **Describe a friend** (ten picture questions about someone else, ends with a `KMF-` code) and **Open results from a code** (paste a `KM3-` code to see that manual).
+
+## Files
+
+| File | What it does |
+|---|---|
+| `config.js` | Settings for one copy: who gets copies (`ownerName`) and the mail sender address (`emailEndpoint`) |
+| `content.js` | Every screen: wording, pictures, trait keys, research tags. Edit questions here |
+| `engine.js` | Scoring and the manual text. Used by the app and by the mail sender in `../apps-script` |
+| `mail.js` | Turns a manual into the results email (used by the mail sender in `../apps-script`) |
+| `science.js` | Generated from `docs/SCIENCE-INDEX.md` by `python tools/build_science.py`. Do not edit |
+| `app.js`, `style.css`, `index.html` | The screens and the look (white, slate and red, Public Sans) |
+| `build.py` | Makes `dist/know-me-v3.html`, one file with pictures and font inside |
+| `tests/` | `engine_test.js` (300 random answer sets, keying, coverage), `flow_test.py` (phone-size run through every screen, the manual, send and the friend view) and `email_flow_test.py` (email box to the mail sender logic, and the `#r=` manual link) |
+
+## Scoring rules
+
+- Two-tap answers: very true 3, a bit true 2, not really 1, not at all 0. Pictures: very likely 3, maybe 2, probably not 1, not at all 0. Reverse-worded items (`dir: -1`) are flipped (3 minus the answer). Ten of 25 trait items are reversed.
+- A trait score is the average of its 3 statements and 2 pictures, on 0 to 3. Bands: 2.4 and up near the top, 1.8 above the middle, 1.2 near the middle, 0.6 below the middle, under 0.6 near the bottom.
+- Scenarios: each answer carries one trait key (for example `{ E: 3 }`). The scenario average is shown as a cross-check ("points the same way" when within 1 point), never averaged into the trait score until the pilot shows the formats agree.
+- Warm-up pairs are a cross-check only.
+- Values: five rounds, each value shown twice; most +1, least -1. Top three are reported.
+- Style map: outgoing = extraversion; change = (openness + 3 - planning) / 2. A score of 1.5 or more counts as outgoing or change. Within 0.3 of the line, the manual says a neighboring style may fit.
+- Decision style: tags from K1, K2, K4 and K3, tallied; ties are reported as a mix.
+- AI style: reply picks (AI1, AI3, AI6, AI8), need for cognition (AI2, AI9, AI15 reversed), need for closure (AI4, AI7 reversed, AI10), settings (AI11 to AI14). AI5 ("I'd rather get a short answer") is compared with the AI1 pick to spot a said-versus-picked gap.
+- Quality notes: the reading check (Q01) answered as true; all everyday answers on one side; under 2.5 seconds a screen.
+
+## Run, test, build
+
+```text
+python ../tools/build_science.py     # after editing docs/SCIENCE-INDEX.md
+node tests/engine_test.js
+python build.py
+python tests/flow_test.py [screenshot-folder]
+```
+
+Open `index.html` in a browser to try the source directly (pictures load from `pictures/`).
+
+## Rules for changing questions
+
+1. Keep the wording plain (reading grade under 6) and run the humanizer score on the text.
+2. Pictures show the situation, never the answer.
+3. Each trait keeps 3 statements and 2 pictures, with some reversed. `tests/engine_test.js` checks this.
+4. Bump `version` in `content.js` and add a line to `CHANGELOG.md`. A changed question means old codes may score differently.
