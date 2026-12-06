@@ -1214,8 +1214,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
       { type: "steps", items: [["Try one idea", "Use one suggestion in a real conversation this week."], ["Ask two people", "Ask two people who know you what fits and what misses [R24], [R25]."], ["Fix the lines", "Rewrite any line that misses in your own words, and share it with your AI tools."], ["Retake the test", "Every six months. Traits shift, and people can change them on purpose [R5], [R6]."]] }
     ] });
 
-    // 10b. Every question and the answer given (James, 2026-12-05: the results must reflect all the questions and answers)
-    sections.push({ id: "answers", title: "Your answers, question by question", blocks: answerBlocks(ans) });
+    // The question-by-question answer list was removed (James, 2026-12-05 evening): results show styles and personality only.
 
     // 11. Accuracy
     const acc = [["Your own answers", "About 60 screens about your recent weeks. A busy month can tilt the results [R4]."],
@@ -1246,43 +1245,6 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
       values: p.values.rounds >= 3 ? p.values.top.map((k) => C.values[k].label) : []
     };
     return { title: (name ? name + "'s" : "Your") + " Know Me results", subtitle: "The " + (p.style.label || p.style.name), version: C.version, profile: p, welcome, sections };
-  }
-
-  // Every screen with the question as shown and the answer in words, grouped by chapter.
-  function answerBlocks(ans) {
-    const lab = (s, v) => {
-      if (v == null || (Array.isArray(v) && !v.length)) return "Skipped";
-      const find = (list, id) => (list.find((o) => o.id === id) || {}).label || String(id);
-      switch (s.format) {
-        case "statement": case "picture": { const set = C.twoTap[s.format]; const o = set.second.yes.concat(set.second.no).find((x) => x.value === v); return o ? o.label : String(v); }
-        case "pair": case "choice": case "scenario": return find(s.options, v);
-        case "multi": return v.map((id) => find(s.options, id)).join(" and ");
-        case "bestworst": return "Most: " + C.values[v.best].label + ". Least: " + C.values[v.worst].label + ".";
-        case "reply": { const i = s.replies.findIndex((r) => r.id === v); const r = s.replies[i] || {}; const t = r.text || "the reply with a short table"; return "Reply " + "AB"[i] + ": " + (t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, "") + "..." : t); }
-        case "order": return v.map((id, i) => (i + 1) + ". " + find(s.items, id)).join(", ");
-        default: return String(v);
-      }
-    };
-    const ask = (s) => {
-      switch (s.format) {
-        case "statement": return s.text;
-        case "picture": return s.scene + " Would you do this?";
-        case "pair": return s.prompt + " " + s.options.map((o, i) => (i ? o.label.charAt(0).toLowerCase() + o.label.slice(1) : o.label)).join(" or ") + "?";
-        case "bestworst": return "Which matters most and least: " + s.cards.map((k) => C.values[k].label).join(", ") + "?";
-        case "reply": return "You asked an AI: \u201c" + s.ask + "\u201d Which reply would you rather get?";
-        default: return (s.time ? s.time + ": " : "") + s.prompt;
-      }
-    };
-    const blocks = [{ type: "p", text: "Every question you saw and the answer you gave, in order. The codes (like E01) match the ones quoted in your results." }];
-    for (const ch of C.chapters) {
-      const list = C.screens.filter((s) => s.chapter === ch.id);
-      if (!list.length) continue;
-      blocks.push({ type: "h3", text: ch.title });
-      blocks.push({ type: "table", head: ["Code", "Question", "Your answer"], rows: list.map((s) => [s.id, ask(s), lab(s, ans[s.id])]) });
-    }
-    const skipped = C.screens.filter((s) => ans[s.id] == null || (Array.isArray(ans[s.id]) && !ans[s.id].length)).length;
-    blocks.push({ type: "note", text: skipped ? "You skipped " + skipped + (skipped === 1 ? " question" : " questions") + ". Skipped questions don't count toward any score." : "You answered all " + C.screens.length + " questions." });
-    return blocks;
   }
 
   function zip(a, b) { const n = Math.max(a.length, b.length); const r = []; for (let i = 0; i < n; i++) r.push([a[i] || "", b[i] || ""]); return r; }

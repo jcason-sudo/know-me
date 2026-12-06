@@ -2,6 +2,8 @@
 
 ## 3.0-pilot.3, 2026-12-05
 
+- Later the same day: the "Your answers, question by question" section is removed again (James: only the styles and personality are needed). Results now have 13 sections.
+
 James's brief: no "manual"; results written from the person's side, opening with a thank-you; sign in with email at the start so results are emailed automatically; the 305 Agentic logo; a polished look.
 
 - **Sign in to start:** first name and email are required before the test (and before "Describe a friend"). No age field (James: no reason to ask). One required box instead: "I'm 18 or older, or a parent or guardian is helping me", because an email from a child needs a parent's OK.
