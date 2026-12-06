@@ -7,7 +7,7 @@
 (function (root) {
   "use strict";
 
-  const version = "3.0-pilot.4";
+  const version = "3.0-pilot.5";
 
   const chapters = [
     { id: "warm", title: "Warm-up", intro: "Two quick picks to get going. There are no right answers." },
@@ -60,20 +60,21 @@
 
   const S = (id, trait, dir, text, img, alt, extra = {}) =>
     ({ id, chapter: "everyday", format: "statement", trait, dir, text, img, alt, ...extra });
-  const P = (id, trait, dir, scene, img, alt) =>
-    ({ id, chapter: "everyday", format: "picture", trait, dir, scene, text: "Would you do this?", img, alt, ref: ["R42", "R43"] });
+  // "usually" because one gallery visit is not a habit (tester, 2026-12-05); a few scenes ask their own question so it is clear who "you" are.
+  const P = (id, trait, dir, scene, img, alt, text = "Would you usually do this?") =>
+    ({ id, chapter: "everyday", format: "picture", trait, dir, scene, text, img, alt, ref: ["R42", "R43"] });
 
   const screens = [
     // 1. Warm-up: picture pairs, a cross-check only [R44] [R45]
-    { id: "W01", chapter: "warm", format: "pair", prompt: "A free Saturday.", sub: "Pick the one that sounds more like you.",
+    { id: "W01", chapter: "warm", format: "pair", prompt: "A free Saturday.", sub: "Both may fit. Pick the one you'd choose more often.",
       options: [
         { id: "a", label: "See a new exhibit", img: "t16", alt: "A museum visitor stands beside a shell and coral display.", keys: { O: 3, C: 1 } },
         { id: "b", label: "Finish the shelf you started", img: "v06", alt: "A man pauses beside a partly built shelf.", keys: { C: 3, O: 1 } }
       ], ref: ["R44"] },
-    { id: "W02", chapter: "warm", format: "pair", prompt: "At a friend's party.", sub: "Pick the one that sounds more like you.",
+    { id: "W02", chapter: "warm", format: "pair", prompt: "At a friend's party.", sub: "Both may fit. Pick the one you'd choose more often.",
       options: [
         { id: "a", label: "Join the big group", img: "v05", alt: "Four neighbors gather around a garden plan.", keys: { E: 3 } },
-        { id: "b", label: "Talk with one friend over coffee", img: "t10", alt: "Two people sit across from each other with books and mugs.", keys: { E: 1 } }
+        { id: "b", label: "Find one friend for a quiet talk", img: "t10", alt: "Two people sit across from each other with books and mugs.", keys: { E: 1 } }
       ], ref: ["R44"] },
 
     // 2. Everyday you: 15 statements and 10 pictures, 5 per trait, never more than 4 of one format in a row [R38] [R40] [R57]
@@ -82,7 +83,7 @@
     P("O04", "O", 1, "In a gallery, someone stops to think about why a painting works.", "t18", "A visitor faces two paintings in a gallery."),
     S("A01", "A", 1, "I make time to listen when someone is upset.", "t06", "One person sits beside a friend in a kitchen."),
     S("S01", "S", 1, "When a small plan goes wrong, I move on without staying upset.", "t21", "Rain begins to fall over a picnic table set with food."),
-    P("E04", "E", 1, "Three people plan a day out. One of them suggests where to go.", "t03", "Three people sit around a map on a table."),
+    P("E04", "E", 1, "Three friends plan a day out. One of them speaks up first and suggests where to go.", "t03", "Three people sit around a map on a table.", "Would you be the one who suggests?"),
     S("O01", "O", 1, "I look into new things just because I'm curious.", "f07", "A library visitor looks across a row of books."),
     S("C02", "C", -1, "I leave big jobs to the last minute.", "t12", "A clock hangs above an unfinished model building."),
     P("A04", "A", -1, "A neighbor asks for a small, easy favor. The person says no, just because they don't feel like it.", "t09", "Two neighbors stand by a box at a front door."),
@@ -92,7 +93,7 @@
     S("A02", "A", -1, "When someone disagrees with me, I decide they're wrong before I hear them out.", "t07", "Two people face one another across a pair of clay shapes."),
     S("O02", "O", -1, "I stick with my usual way, even when a new way looks just as good.", "t17", "Two different jar openers lie beside the same closed jar."),
     { id: "Q01", chapter: "everyday", format: "statement", check: true, text: "To show you're reading, tap Not at all for this one.", img: "p07", alt: "Closed notebooks sit on an empty meeting table." },
-    P("S04", "S", 1, "The copier jams and everyone around it gets frustrated. One person stays calm.", "t23", "Three people gather around a copier with paper caught inside."),
+    P("S04", "S", 1, "The copier jams and everyone around it gets frustrated. One person stays calm.", "t23", "Three people gather around a copier with paper caught inside.", "Would you be the calm one?"),
     S("C03", "C", -1, "When I put a task off, I forget to go back to it.", "t14", "A wooden stool stands beside tools and unfinished pieces."),
     S("E03", "E", 1, "Time with people gives me energy.", "t05", "Three friends stand near the coat hooks after a visit."),
     P("O05", "O", -1, "A friend shares a new idea that isn't useful yet. The person loses interest.", "t19", "Two people sit with a folded paper model between them."),
@@ -106,7 +107,7 @@
 
     // 3. A day in your life: picture scenarios, each answer keyed to the trait it shows [R46] [R47] [R48]
     { id: "D1", chapter: "day", format: "scenario", time: "Morning", img: "s01", alt: "Three people arrive at a hall with chairs stacked.",
-      prompt: "Your group meets in ten minutes and nobody has a plan. What do you do first?",
+      prompt: "Your volunteer group meets in ten minutes to plan a neighborhood event, and nobody has a plan. What do you do first?",
       options: [
         { id: "a", label: "Suggest a plan and ask who wants each part", keys: { E: 3 }, story: "suggest a plan and ask who wants each part" },
         { id: "b", label: "Ask each person what they need from the meeting", keys: { A: 3 }, story: "ask each person what they need" },
@@ -172,7 +173,7 @@
 
     // 4. How you decide [R19] [R20]
     { id: "K1", chapter: "decide", format: "choice", img: "d01", alt: "A visitor pauses in an apartment doorway.",
-      prompt: "Think of the last choice that mattered to you. What did you do first?",
+      prompt: "Think of a recent choice that mattered, like a big purchase, a trip or a job change. What did you do first?",
       options: [
         { id: "a", label: "Worked out what I wanted", tag: "rational" },
         { id: "b", label: "Looked at my options", tag: "rational" },
@@ -181,7 +182,7 @@
         { id: "e", label: "Went with my first instinct", tag: "intuitive" }
       ] },
     { id: "K2", chapter: "decide", format: "choice", img: "d04", alt: "A coat and bike helmet seen from inside the kitchen.",
-      prompt: "A change would be hard to undo. What do you do first?",
+      prompt: "You're about to make a change that would be hard to undo, like moving or leaving a job. What do you do first?",
       options: [
         { id: "a", label: "Go ahead if it feels right", tag: "intuitive" },
         { id: "b", label: "Check the facts and what could happen", tag: "rational" },
@@ -189,7 +190,7 @@
         { id: "d", label: "Find a smaller change I can undo", tag: "test" },
         { id: "e", label: "Put it off for now", tag: "avoidant" }
       ] },
-    { id: "K3", chapter: "decide", format: "pair", prompt: "One option is cheap to try. The other could pay off more.", sub: "Which would you do first?",
+    { id: "K3", chapter: "decide", format: "pair", prompt: "You're choosing between two ways to learn something new. One is cheap to try, like a short class. The other could pay off more, like a full course.", sub: "Which would you do first?",
       img: "d07", alt: "A potter looks at a sample tile and a bowl.",
       options: [
         { id: "a", label: "Try the cheap one and see what I learn", tag: "test" },
@@ -220,7 +221,7 @@
         { id: "d", label: "Ask them to decide with me", tag: "shared" }
       ] },
     { id: "K7", chapter: "decide", format: "multi", max: 2, img: "d10", alt: "Clothes and shoes sit beside an open suitcase.",
-      prompt: "You can't have everything. What matters most when you choose?", sub: "Pick two.",
+      prompt: "When you make a big choice, like a purchase or a project, what matters most to you?", sub: "Pick two.",
       options: [
         { id: "a", label: "What it costs", tag: "cost" },
         { id: "b", label: "How long it takes", tag: "time" },
@@ -267,7 +268,7 @@
     { id: "AI9", chapter: "ai", format: "statement", trait: "NFC", dir: 1, text: "I like to understand how things work, as well as what to do.", img: "p04", alt: "A bicycle wheel and patch kit lie on a workbench." },
     { id: "AI10", chapter: "ai", format: "statement", trait: "NFCL", dir: 1, text: "Unclear plans make me uneasy.", img: "d09", alt: "A folded map and a new envelope share a table." },
     { id: "AI11", chapter: "ai", format: "choice", img: "v08", alt: "An adult looks into a shared workspace.",
-      prompt: "How do you like everyday updates?",
+      prompt: "When you get an update, from a person or an AI, how do you like it?",
       options: [
         { id: "a", label: "A short table", tag: "table" },
         { id: "b", label: "A few bullet points", tag: "bullets" },
@@ -310,6 +311,16 @@
   ];
 
   // Friend version: ten picture items, asked about the person [R24] [R25]
+  // One test, no chapters (James, 2026-12-05): questions are mixed so no topic label changes how a question is read.
+  // The chapter field stays as an internal tag for scoring. Warm-up first, the not-scored bonus last.
+  const ORDER = ["W01", "W02",
+    "E01", "D1", "C01", "K1", "O04", "V1", "A01", "AI7", "S01", "D2", "AI2", "K2", "E04", "AI15", "O01",
+    "C02", "V2", "A04", "D3", "AI4", "K3", "S02", "AI3", "E02", "D4", "C04", "V3", "A02", "K4", "AI5",
+    "O02", "AI12", "Q01", "D5", "S04", "K5", "C03", "AI6", "AI1", "E03", "V4", "O05", "D6", "A03", "AI13",
+    "AI11", "S03", "K6", "E05", "D7", "O03", "AI8", "AI9", "C05", "V5", "A05", "K7", "AI10", "AI14", "S05", "D8",
+    "X1"];
+  screens.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+
   const friendIds = ["E04", "E05", "A04", "A05", "C04", "C05", "O04", "O05", "S04", "S05"];
 
   const api = { version, chapters, twoTap, traits, values, screens, friendIds };
@@ -996,7 +1007,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
     const t = p.traits;
     const ranked = TRAITS.filter((k) => t[k].core != null).sort((a, b) => t[b].core - t[a].core);
     if (ranked.length < 3) return { title: (name ? name + "'s" : "Your") + " Know Me results", version: C.version, profile: p, welcome: null, sections: [
-      { id: "snapshot", title: "Not enough answers yet", blocks: [{ type: "p", text: "Your results need answers to at least three of the five traits in the \"Everyday you\" chapter. Go back and answer a few more, then come back here." }] }] };
+      { id: "snapshot", title: "Not enough answers yet", blocks: [{ type: "p", text: "Your results need more answers to the \"Think about the last month\" questions. Go back and answer a few you skipped, then come back here." }] }] };
     const top = ranked[0], second = ranked[1], low = ranked[ranked.length - 1];
     const tn = (k) => C.traits[k].name.toLowerCase();
     const sections = [];
@@ -1037,8 +1048,8 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
       const lib = T[k], lv = lib[side(x.band)];
       const ev = evidenceLines(x, ans);
       let check = "";
-      if (x.agree === "same") check = "Your choices in the day-in-your-life scenarios point the same way.";
-      else if (x.agree === "different") check = "Your choices in the scenarios point a different way, so read this trait as mixed.";
+      if (x.agree === "same") check = "Your choices in the everyday scenes point the same way.";
+      else if (x.agree === "different") check = "Your choices in the everyday scenes point a different way, so read this trait as mixed.";
       traitBlocks.push(
         { type: "h3", text: C.traits[k].name + ": " + x.core + ", " + x.band.label },
         { type: "p", label: "What it is.", text: lib.what },

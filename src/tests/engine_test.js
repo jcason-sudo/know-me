@@ -57,3 +57,8 @@ for (let i = 1; i < C.screens.length; i++) { const a = C.screens[i - 1], b = C.s
 const cnt = {}; C.screens.filter((s) => s.format === 'bestworst').forEach((s) => s.cards.forEach((c) => (cnt[c] = (cnt[c] || 0) + 1)));
 Object.keys(C.values).forEach((k) => assert.strictEqual(cnt[k], 2, k));
 console.log('ok', n, 'random manuals;', JSON.stringify(styles));
+// one mixed test (3.0-pilot.5): warm-up first, bonus last, no long runs of one kind of question
+assert.strictEqual(C.screens[0].id, 'W01'); assert.strictEqual(C.screens[C.screens.length - 1].id, 'X1');
+assert.strictEqual(new Set(C.screens.map((s) => s.id)).size, 64);
+{ let r = 1; for (let i = 1; i < C.screens.length; i++) { r = C.screens[i].chapter === C.screens[i - 1].chapter ? r + 1 : 1; assert(r <= 3, 'too many in a row from one topic at ' + C.screens[i].id); } }
+console.log('ok one mixed test, 64 questions');

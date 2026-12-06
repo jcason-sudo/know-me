@@ -28,6 +28,8 @@ with sync_playwright() as p:
         main = pg.locator("main").first
         cls = main.get_attribute("class") or ""
         fmt = next((c[2:] for c in cls.split() if c.startswith("f-")), "intro")
+        assert fmt != "intro", "one test: no chapter screens"
+        if steps == 3: assert "Question" in main.inner_text() and "of 64" in main.inner_text(), "progress label"
         if fmt not in seen: seen.add(fmt); shot(pg, f"{len(seen):02d}-{fmt}")
         if fmt == "intro":
             pg.locator("button.primary").first.click(); continue
@@ -49,6 +51,7 @@ with sync_playwright() as p:
         if fmt == "reply":
             pg.locator(".reply").first.click(); pg.click("button.next"); continue
         if fmt == "order":
+            assert "not scored" in main.inner_text()
             for i in range(6): pg.locator(".order").nth(i).click()
             shot(pg, "order-done"); pg.click("button.next"); continue
         raise SystemExit("Unknown screen " + cls)

@@ -47,7 +47,7 @@ with sync_playwright() as p:
     pg.check("#adultok")
     assert not pg.is_checked("#copyowner"), "copy box must start unticked"
     pg.check("#copyowner"); pg.screenshot(path="/tmp/signin.png", full_page=True)
-    pg.click("text=Start the test"); pg.wait_for_selector("main.intro")
+    pg.click("text=Start the test"); pg.wait_for_selector("main.screen")
     s = pg.evaluate("JSON.parse(localStorage.getItem('km3-session'))")
     assert s["email"] == "tester@example.com" and "age" not in s and s["copyOwner"] is True
     # finish: results open and are emailed once, automatically

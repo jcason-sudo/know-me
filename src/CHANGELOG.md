@@ -1,5 +1,16 @@
 # v3 changelog
 
+## 3.0-pilot.5, 2026-12-05
+
+A tester asked "AI?" on general questions such as "Unclear plans make me uneasy" because they sat in the "You and AI" chapter. James: "just make 1 test with all the questions. Apply the fixes and push them to live test."
+
+- **One test, no chapters.** The 64 questions are mixed (`ORDER` in content.js): warm-up pairs first, bonus last, never more than three of one kind in a row. No chapter screens; progress shows "Question N of 64". The seven thinking-style statements sit among the other "Think about the last month" statements. The questions about AI replies start at question 25 and name AI in the question itself.
+- **Tester's wording fixes:** pairs say "Both may fit. Pick the one you'd choose more often."; the party pair offers "Find one friend for a quiet talk" (was "over coffee"); pictures ask "Would you usually do this?"; the day-out picture asks "Would you be the one who suggests?" and the copier picture "Would you be the calm one?"; the meeting scene is a volunteer group planning a neighborhood event; the decision questions give everyday examples (a big purchase, a trip, a job change; moving or leaving a job; a short class or a full course; a purchase or a project).
+- The scene time labels ("Morning") and the "Round 1 of 5" label above the values cards are gone (the round now sits in the line under the question). The home screen's small label above the heading is gone.
+- Anyone halfway through an older version picks up at their first unanswered question, with a note that the questions improved and their answers are saved.
+- Scores do not change: they are worked out by question id, not order.
+- Second opinion (DeepSeek on Foundry): go with changes. Taken: the updates question no longer reads as people against AI; a concrete example in the cheap-or-bigger-payoff question; the AI reply questions moved later; the resume note.
+
 ## 3.0-pilot.4, 2026-12-05
 
 James picked Example A from docs/RESULTS-LAYOUT-IDEAS.md: "send this result to people who take the test", and make "Use my results with AI" and "See every detail" open fuller pages.

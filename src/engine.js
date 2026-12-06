@@ -345,7 +345,7 @@
     const t = p.traits;
     const ranked = TRAITS.filter((k) => t[k].core != null).sort((a, b) => t[b].core - t[a].core);
     if (ranked.length < 3) return { title: (name ? name + "'s" : "Your") + " Know Me results", version: C.version, profile: p, welcome: null, sections: [
-      { id: "snapshot", title: "Not enough answers yet", blocks: [{ type: "p", text: "Your results need answers to at least three of the five traits in the \"Everyday you\" chapter. Go back and answer a few more, then come back here." }] }] };
+      { id: "snapshot", title: "Not enough answers yet", blocks: [{ type: "p", text: "Your results need more answers to the \"Think about the last month\" questions. Go back and answer a few you skipped, then come back here." }] }] };
     const top = ranked[0], second = ranked[1], low = ranked[ranked.length - 1];
     const tn = (k) => C.traits[k].name.toLowerCase();
     const sections = [];
@@ -386,8 +386,8 @@
       const lib = T[k], lv = lib[side(x.band)];
       const ev = evidenceLines(x, ans);
       let check = "";
-      if (x.agree === "same") check = "Your choices in the day-in-your-life scenarios point the same way.";
-      else if (x.agree === "different") check = "Your choices in the scenarios point a different way, so read this trait as mixed.";
+      if (x.agree === "same") check = "Your choices in the everyday scenes point the same way.";
+      else if (x.agree === "different") check = "Your choices in the everyday scenes point a different way, so read this trait as mixed.";
       traitBlocks.push(
         { type: "h3", text: C.traits[k].name + ": " + x.core + ", " + x.band.label },
         { type: "p", label: "What it is.", text: lib.what },

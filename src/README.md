@@ -4,14 +4,16 @@ The picture-and-scenario test (research: `../docs/SCIENCE-INDEX.md`, tags like [
 
 ## The test
 
-| Chapter | Screens | Format |
+One test of 64 questions, mixed (since 3.0-pilot.5, James 2026-12-05: no chapters, so no topic label changes how a question is read). The order is set by `ORDER` in `content.js`: the warm-up pairs first, the not-scored bonus last, never more than three questions of one kind in a row, and the questions about AI replies from question 25 on. Progress shows "Question N of 64". The `chapter` field stays as an internal tag for scoring.
+
+| Kind (internal tag) | Screens | Format |
 |---|---|---|
-| 1. Warm-up | 2 | Picture pairs (cross-check only) |
-| 2. Everyday you | 26 | 15 "true for me" statements, 10 "would you do this?" pictures, 1 reading check |
-| 3. A day in your life | 8 | "What would you do here?" scenarios |
-| 4. How you decide | 7 | Choices and one pair |
-| 5. What matters | 5 | Most and least value cards |
-| 6. You and AI | 15 | Reply picks, thinking-style statements, settings |
+| Warm-up | 2 | Picture pairs (cross-check only) |
+| Everyday | 26 | 15 "true for me" statements, 10 "would you usually do this?" pictures, 1 reading check |
+| Day | 8 | "What would you do here?" scenes |
+| Decide | 7 | Choices and one pair, each with an everyday example |
+| Values | 5 | Most and least value cards |
+| AI | 15 | 7 thinking-style statements (asked like the other statements), 4 reply picks and 4 settings that name AI in the question |
 | Bonus | 1 | Tap six chores in order (not scored) |
 
 Live: https://jcason-sudo.github.io/know-me/

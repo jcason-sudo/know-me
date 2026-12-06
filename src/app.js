@@ -63,11 +63,10 @@
       el("textarea", { id: "codein", class: "input", rows: "3", placeholder: "Paste a code that starts with KM3-" }),
       btn("Show the results", () => { try { const d = E.decode(document.getElementById("codein").value); S = { name: d.m && d.m.name, answers: d.a, meta: d.m || {}, mode: "view" }; results(); } catch (e) { document.getElementById("codemsg").textContent = "That code didn't work. Check that it starts with KM3- and was copied whole."; } }, "secondary"), el("p", { id: "codemsg", class: "err", role: "alert" }));
     view(el("main", { class: "home" }, brand(),
-      el("p", { class: "kicker" }, "Know Me personality test"),
       el("h1", {}, "Discover how you work, decide and get along"),
-      el("p", { class: "lead" }, "64 questions with pictures and everyday moments, in six short chapters. It takes about 15 to 20 minutes, and you can stop and pick up later on the same device. When you finish, your results open on the screen and arrive in your inbox: your personality style, your strengths, what drives you, how you work with others, and instructions you can give an AI."),
+      el("p", { class: "lead" }, "Know Me is one test of 64 questions with pictures and everyday moments. It takes about 15 to 20 minutes, and you can stop and pick up later on the same device. When you finish, your results open on the screen and arrive in your inbox: your personality style, your strengths, what drives you, how you work with others, and instructions you can give an AI."),
       el("ul", { class: "facts" }, el("li", {}, "No right or wrong answers"), el("li", {}, "We use your email only to send your results"), el("li", {}, "Based on the Big Five, the best-tested model of personality")),
-      saved && saved.pos >= 0 && saved.mode !== "view" && saved.email ? el("div", { class: "resume" }, el("p", {}, "You have a test in progress for " + saved.name + "."), btn("Pick up where I left off", () => { S = saved; next(true); }, "primary"), btn("Start over", () => { clearSaved(); home(); }, "link")) : null,
+      saved && saved.pos >= 0 && saved.mode !== "view" && saved.email ? el("div", { class: "resume" }, el("p", {}, "You have a test in progress for " + saved.name + "." + (saved.v !== C.version ? " We've improved the questions since you started. Your answers are saved, and you'll pick up at the first question you haven't answered." : "")), btn("Pick up where I left off", () => { S = saved; if (S.v !== C.version) { const i = flow().findIndex((x) => !(x.id in S.answers)); S.pos = i < 0 ? flow().length : i; S.v = C.version; } next(true); }, "primary"), btn("Start over", () => { clearSaved(); home(); }, "link")) : null,
       el("div", { class: "signin" },
         el("h2", {}, "Sign in to start"),
         el("label", { for: "name", class: "label" }, "First name"), name,
@@ -85,31 +84,19 @@
     if (!resume) S.pos += 1;
     if (S.pos >= list.length) return finish();
     const s = list[S.pos];
-    const prev = list[S.pos - 1];
-    if (!resume && S.mode !== "friend" && (!prev || prev.chapter !== s.chapter) && !S.seenIntro?.[s.chapter]) return chapterIntro(s.chapter);
     save(); render(s);
   }
   function back() { if (S.pos > 0) { S.pos -= 1; save(); render(flow()[S.pos]); } else home(); }
 
-  function chapterIntro(id) {
-    const ch = C.chapters.find((c) => c.id === id), i = C.chapters.indexOf(ch) + 1;
-    S.seenIntro = S.seenIntro || {}; S.seenIntro[id] = true; save();
-    view(el("main", { class: "intro" }, el("p", { class: "kicker" }, id === "bonus" ? "Bonus" : "Chapter " + i + " of 6"), el("h2", {}, ch.title), el("p", { class: "lead" }, ch.intro),
-      btn(id === "bonus" ? "Try it" : "Start the chapter", () => render(flow()[S.pos]), "primary big"),
-      id === "bonus" ? btn("Skip to my results", () => finish(), "link") : null));
-  }
-
   function frame(s, ...body) {
     const list = flow();
-    const ch = C.chapters.find((c) => c.id === s.chapter);
-    const inCh = list.filter((x) => x.chapter === s.chapter), k = inCh.indexOf(s) + 1;
     const pct = Math.round((S.pos / list.length) * 100);
     track(); S.meta.screens = Math.max(S.meta.screens || 0, S.pos + 1);
     return el("main", { class: "screen f-" + s.format },
-      el("div", { class: "top" }, btn("← Back", back, "link"), el("span", { class: "where" }, (S.mode === "friend" ? "About " + S.friendOf : ch.title) + " · " + k + " of " + inCh.length)),
+      el("div", { class: "top" }, btn("← Back", back, "link"), el("span", { class: "where" }, (S.mode === "friend" ? "About " + S.friendOf + " · " : "Question ") + (S.pos + 1) + " of " + list.length)),
       el("div", { class: "bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": "0", "aria-valuemax": "100" }, el("i", { style: "width:" + pct + "%" })),
       ...body,
-      s.format !== "order" ? btn("Skip this one", () => { delete S.answers[s.id]; next(); }, "link skip") : null);
+      btn("Skip this one", () => { delete S.answers[s.id]; next(); }, "link skip"));
   }
   function render(s) {
     const R = { statement: fourScreen, picture: fourScreen, pair: pairScreen, scenario: choiceScreen, choice: choiceScreen, multi: multiScreen, bestworst: bestWorstScreen, reply: replyScreen, order: orderScreen }[s.format];
@@ -158,7 +145,7 @@
   function choiceScreen(s) {
     const P = picker(s, S.answers[s.id]);
     P.box.append(...s.options.map((o) => P.option("button", { class: "btn choice" }, o.id, o.label)));
-    return frame(s, picture(s.img, s.alt), s.time ? el("p", { class: "kicker" }, s.time) : null, el("h2", { class: "q" }, s.prompt), P.box, P.go);
+    return frame(s, picture(s.img, s.alt), el("h2", { class: "q" }, s.prompt), P.box, P.go);
   }
 
   function multiScreen(s) {
@@ -198,7 +185,7 @@
     };
     draw();
     const round = C.screens.filter((x) => x.format === "bestworst").indexOf(s) + 1;
-    return frame(s, el("p", { class: "kicker" }, "Round " + round + " of 5"), prompt, el("p", { class: "sub" }, "Tap one card for most, then another for least. Tap again to undo."), cards, go);
+    return frame(s, prompt, el("p", { class: "sub" }, "What matters to you, round " + round + " of 5. Tap one card for most, then another for least. Tap again to undo."), cards, go);
   }
 
   function replyScreen(s) {
@@ -218,7 +205,7 @@
         el("b", { class: "num" }, n >= 0 ? String(n + 1) : ""), it.label);
     })); };
     draw();
-    return frame(s, el("h2", { class: "q" }, s.prompt), el("p", { class: "sub" }, "Tap a task again to take it out of the order."), list, go);
+    return frame(s, el("h2", { class: "q" }, s.prompt), el("p", { class: "sub" }, "Last one, just for fun: it is not scored. Tap a task again to take it out of the order."), list, go);
   }
 
   // ---------- finish and results ----------
