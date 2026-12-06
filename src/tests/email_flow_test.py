@@ -55,7 +55,10 @@ with sync_playwright() as p:
     pg.evaluate("s => localStorage.setItem('km3-session', JSON.stringify(s))", s); pg.reload()
     pg.wait_for_selector(".mailstatus.ok", timeout=15000)
     assert "tester@example.com" in pg.locator(".mailstatus").inner_text()
-    assert "thank you for taking the test" in pg.locator(".hero").inner_text()
+    assert "thank you for taking the test" in pg.locator(".sum").inner_text()
+    pg.click("button:has-text(\"See every detail\")"); pg.wait_for_selector("text=Every detail")
+    pg.click("button:has-text(\"Back to your summary\") >> nth=0"); pg.wait_for_timeout(500)
+    assert pg.locator(".mailstatus").count() == 1
     pg.screenshot(path="/tmp/results-top.png")
     n = len(received); pg.reload(); pg.wait_for_selector("main.manual"); pg.wait_for_timeout(800)
     assert len(received) == n, "results must be emailed only once"
@@ -64,7 +67,11 @@ with sync_playwright() as p:
     pg2 = b.new_page(viewport={"width": 390, "height": 844}); pg2.on("pageerror", lambda e: errors.append(str(e)))
     pg2.goto(f"http://127.0.0.1:{PORT}/#r={req['code']}")
     pg2.wait_for_selector("main.manual")
-    assert "Energetic Explorer" in pg2.locator(".stylecard h1").inner_text()
+    assert "Energetic Explorer" in pg2.locator("h1").inner_text()
+    # the two buttons in the email open the AI page and every detail
+    for v, h in (("ai", "Use your results with AI"), ("detail", "Every detail")):
+        pg2.goto("about:blank"); pg2.goto(f"http://127.0.0.1:{PORT}/#r={req['code']}&v={v}"); pg2.wait_for_selector("main.manual")
+        assert pg2.locator("h1").inner_text() == h, v
     assert pg2.locator(".mailstatus").count() == 0, "no email in view mode"
     b.close()
 srv.shutdown()

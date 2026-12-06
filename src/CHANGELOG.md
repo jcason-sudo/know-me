@@ -1,7 +1,21 @@
 # v3 changelog
 
+## 3.0-pilot.4, 2026-12-05
+
+James picked Example A from docs/RESULTS-LAYOUT-IDEAS.md: "send this result to people who take the test", and make "Use my results with AI" and "See every detail" open fuller pages.
+
+- **Results open on a summary** (about 3 phone screens, was 35): a thank-you, "You're a Driven Organizer", one line on what it means, then three rows (Where you shine / What to watch / What gets your best work) and five parts that open in place: Why you're like this, What you're good at, What's harder for you, You and other people, What drives you.
+- **Every strength comes with proof** from the person's own answers (their strongest matching scene choice, or a strong statement answer), and says so when the scenes point the other way. Every flip side ends with "Try this". Built for any answers, not just the sample: 300 random answer sets pass.
+- **"See every detail"** opens the full 13-section report. **"Use my results with AI"** opens a page with the instructions and Copy button, three task prompts, five steps, six first questions each with Copy, where to paste in Claude, ChatGPT, Gemini and Copilot, a note on sharing the PDF, and the studies behind the lines. The phone's back button returns to the summary.
+- **The email is the summary** with all five parts open and the same two buttons, which open the page on the AI view or every detail (`#r=<code>&v=ai`, `&v=detail`). It is now about 14 KB (was 69 KB).
+- **Printing** opens all five parts.
+- New reference R65 (Vukasović and Bratko 2015, heritability about 40%).
+- Impeccable: the side bar on "Try this" boxes, the small label above the style name and the 11 px text are gone. The detector finds nothing on the summary, detail or AI pages.
+- Second opinion (DeepSeek on Foundry): go with changes. Taken: no "than most people" claims, since there are no norms yet. Rejected: a report link (the email already names admin@305agentic.com), a sign-in consent line (sign-in already says the email is used only to send results), and a worry that the email links fail on another device (the results code is in the link, and the test opens it in a fresh browser).
+
 ## 3.0-pilot.3, 2026-12-05
 
+- Later still: research on how other tests present results, and three example layouts (A five-minute read, B strength and its catch, C how to work with me), recorded in docs/RESULTS-LAYOUT-IDEAS.md. Waiting for James to pick a direction; no change to the test yet.
 - Later the same day: the "Your answers, question by question" section is removed again (James: only the styles and personality are needed). Results now have 13 sections.
 
 James's brief: no "manual"; results written from the person's side, opening with a thank-you; sign in with email at the start so results are emailed automatically; the 305 Agentic logo; a polished look.

@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const version = "3.0-pilot.3";
+  const version = "3.0-pilot.4";
 
   const chapters = [
     { id: "warm", title: "Warm-up", intro: "Two quick picks to get going. There are no right answers." },

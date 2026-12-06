@@ -26,7 +26,7 @@ Also on the home screen: **Describe a friend** (ten picture questions about some
 |---|---|
 | `config.js` | Settings for one copy: who gets copies (`ownerName`) and the mail sender address (`emailEndpoint`) |
 | `content.js` | Every screen: wording, pictures, trait keys, research tags. Edit questions here |
-| `engine.js` | Scoring and the results text (welcome, style card, 14 sections including how to use the results with an AI and every question with its answer). Used by the app and by the mail sender in `../apps-script` |
+| `engine.js` | Scoring and the results text: the summary everyone sees first (headline, three rows, five parts) and the 13 sections behind "See every detail", including the AI instructions. Used by the app, the email and `tools/make_manual.js` |
 | `mail.js` | Turns the results into the email, with the 305 Agentic logo (used by the mail sender in `../apps-script`) |
 | `science.js` | Generated from `docs/SCIENCE-INDEX.md` by `python tools/build_science.py`. Do not edit |
 | `app.js`, `style.css`, `index.html` | The screens and the look (white, slate and red, Public Sans) |

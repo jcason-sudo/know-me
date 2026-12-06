@@ -319,6 +319,11 @@
   "finding": "Free, public-domain personality questions.",
   "cite": "International Personality Item Pool",
   "url": "https://ipip.ori.org/"
+ },
+ "R65": {
+  "finding": "About 40% of the differences in personality between people come from genes and 60% from environment, in a review of 62 samples with more than 100,000 people.",
+  "cite": "Vukasović & Bratko (2015), Psychological Bulletin",
+  "url": "https://doi.org/10.1037/bul0000017"
  }
 };
 if (typeof module === 'object' && module.exports) module.exports = science; else root.KnowMe3Science = science; })(typeof globalThis !== 'undefined' ? globalThis : this);

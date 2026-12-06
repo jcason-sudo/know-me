@@ -199,6 +199,131 @@
     avoidant: "putting hard calls off until you have to make them"
   };
 
+  // ---------- summary page (Example A, chosen by James 2026-12-05) ----------
+  // Per trait and side: what you're like (you), why (why), a short strength (shine),
+  // a short watch-out (watch) and the headline of the flip side (flip).
+  const SUM = {
+    E: {
+      high: { good: "Getting people moving.", you: "You get energy from people.", why: "A good talk, a win or praise gives you a real lift, so company recharges you.", shine: "getting people moving", watch: "talking over quieter people", flip: "You can fill the room." },
+      low: { good: "Thinking before you speak.", you: "You recharge on your own.", why: "Company and noise give you only a small lift, so quiet time is where you refill.", shine: "thinking before you speak", watch: "keeping good ideas to yourself", flip: "Your ideas can go unheard." },
+      middle: { good: "Fitting the room.", you: "You can go either way with people.", why: "Company gives you some lift, but not a big one, so you can lead a group or work alone.", shine: "leading a group or working alone as needed", watch: "leaving people unsure which side of you to expect", flip: "People may not know which you to expect." }
+    },
+    O: {
+      high: { good: "Finding better ways.", you: "You're curious.", why: "You notice lots of options and get bored with repetition quickly.", shine: "spotting better ways", watch: "starting new things before finishing old ones", flip: "New ideas can pull you off course." },
+      low: { good: "Sticking with what works.", you: "You stick with what works.", why: "You trust what has worked before, so a new way has to prove itself first.", shine: "sticking with what works", watch: "passing on a better way because it's new", flip: "You may pass on a better way." },
+      middle: { good: "Trying new things with care.", you: "You're open, once you see a reason.", why: "You like a new idea when someone can show you why it's better.", shine: "trying new things without dropping what works", watch: "waiting too long for proof", flip: "You may wait too long for proof." }
+    },
+    A: {
+      high: { good: "Hearing the other side.", you: "You make room for others.", why: "You feel for people quickly, and that pulls you toward helping and keeping the peace.", shine: "listening before you push", watch: "keeping a hard truth to yourself to keep the peace", flip: "Kindness can hide a hard truth." },
+      low: { good: "Saying what you think.", you: "You say what you think.", why: "Getting it right matters more to you than keeping everyone comfortable.", shine: "saying what you think", watch: "coming across as harsh", flip: "Directness can land as harsh." },
+      middle: { good: "Being kind and firm.", you: "You're kind but firm.", why: "You care about getting along, but not at any price.", shine: "being kind and still pushing back", watch: "leaving people unsure where you stand", flip: "People may not know where you stand." }
+    },
+    S: {
+      high: { good: "Staying steady under pressure.", you: "You stay calm.", why: "Some people feel a setback hard and for a long time. You feel it less and settle faster, so you can think while others worry.", shine: "staying calm when plans break", watch: "missing a risk that worries others", flip: "Calm can look like you don't care." },
+      low: { good: "Spotting risks early.", you: "You feel things strongly.", why: "Setbacks hit you hard and stay with you, which also keeps you alert to what could go wrong.", shine: "spotting risks early", watch: "letting worry eat your energy", flip: "Worry can eat your energy." },
+      middle: { good: "Keeping stress in check.", you: "You handle stress fairly well.", why: "Stress reaches you, but it rarely takes over.", shine: "noticing risks without getting stuck on them", watch: "letting stress build quietly in a busy week", flip: "Stress can build quietly." }
+    },
+    C: {
+      high: { good: "Getting things done.", you: "You plan and follow through.", why: "You decide what comes first and do what you promised without a reminder.", shine: "planning and finishing", watch: "holding on to a plan after it stops working", flip: "Your plan can outlive its use." },
+      low: { good: "Rolling with change.", you: "You stay flexible.", why: "You'd rather respond to what comes than lock in a plan.", shine: "staying flexible when plans change", watch: "letting loose ends pile up", flip: "Loose ends can pile up." },
+      middle: { good: "Planning when it counts.", you: "You plan when it counts.", why: "You plan when the stakes are high and go with the flow when they aren't.", shine: "planning when it counts", watch: "letting things slip in busy weeks", flip: "Things can slip in busy weeks." }
+    }
+  };
+  const VALUE_SUM = {
+    selfDirection: { best: "room to choose your own route", ask: "Agree on the goal, then pick the route yourself." },
+    stimulation: { best: "variety and new ideas", ask: "Ask for a mix of tasks and room to try new ideas." },
+    hedonism: { best: "time to enjoy the work and the people", ask: "Make time to enjoy the work and the people around it." },
+    achievement: { best: "a clear goal and credit when it lands", ask: "Ask for clear goals and specific credit when you reach them." },
+    power: { best: "a real say in decisions", ask: "Ask for a real say in decisions." },
+    security: { best: "notice before things change", ask: "Ask for notice before changes, and a clear plan B." },
+    conformity: { best: "clear rules up front", ask: "Ask for clear rules and expectations up front." },
+    tradition: { best: "respect for how things are done", ask: "Ask for the reason when something that has always worked changes." },
+    benevolence: { best: "work that helps people you care about", ask: "Look for work that helps people you care about, and protect time for them." },
+    universalism: { best: "fair treatment and work that does some good", ask: "Look for fair rules and work that does some good beyond the group." }
+  };
+  // How each everyday scene reads after "When ..." (past tense), for the proof lines.
+  const WHEN = {
+    D1: "your group was about to meet with no plan", D2: "a fallen tree blocked your usual way", D3: "you and a friend disagreed about how to set up an event",
+    D4: "a promise came due sooner than you thought", D5: "a friend showed you a new way to do a weekly task", D6: "you spotted a mistake halfway through putting a shelf together",
+    D7: "a friend called, upset, on a busy day", D8: "you pictured a free Saturday with no plans"
+  };
+  const noRef = (s) => String(s).replace(/\s*\[R\d+\](,\s*\[R\d+\])*/g, "");
+  const youForm = (s) => s.replace(/\bI do\b/g, "you do").replace(/\bmy\b/g, "your").replace(/\bme\b/g, "you");
+  const joinAnd = (a) => (a.length <= 1 ? a.join("") : a.length === 2 ? a.join(" and ") : a.slice(0, -1).join(", ") + ", and " + a[a.length - 1]);
+
+  // The person's own answer that backs up a strength: a scene choice first, then a strong statement answer.
+  function proofFor(k, sd, p, ans) {
+    if (sd === "middle") return null;
+    const scenes = C.screens.filter((x) => x.format === "scenario" && ans[x.id] && WHEN[x.id]).map((s) => ({ s, o: s.options.find((x) => x.id === ans[s.id]) }))
+      .filter(({ o }) => o && o.keys && k in o.keys && (sd === "high" ? o.keys[k] >= 2 : o.keys[k] <= 1))
+      .sort((a, b) => (sd === "high" ? b.o.keys[k] - a.o.keys[k] : a.o.keys[k] - b.o.keys[k]));
+    if (scenes.length) { const { s, o } = scenes[0]; return "When " + WHEN[s.id] + ", you chose to " + o.story.replace("until you understand", "until you understood") + "."; }
+    const ev = p.traits[k].evidence.filter((e) => e.format === "statement" && (e.raw === 3 || e.raw === 0) && (sd === "high" ? itemScore(byId[e.id], e.raw) >= 2 : itemScore(byId[e.id], e.raw) <= 1));
+    if (!ev.length) return null;
+    const s = byId[ev[0].id];
+    return "You answered \"" + twoTapLabel(s, ev[0].raw) + "\" to \"" + s.text.replace(/\.$/, "") + ".\"";
+  }
+
+  function summary(p, ans, name) {
+    const t = p.traits;
+    const keys = TRAITS.filter((k) => t[k].core != null);
+    if (keys.length < 3) return null;
+    const pron = keys.slice().sort((a, b) => Math.abs(t[b].core - 1.5) - Math.abs(t[a].core - 1.5)).slice(0, 3);
+    const sd = (k) => side(t[k].band);
+    const S3 = pron.map((k) => ({ k, s: sd(k), x: SUM[k][sd(k)], lib: T[k][sd(k)] }));
+    const st = p.style;
+    const article = /^[AEIOU]/.test(st.name) ? "an " : "a ";
+    const lead = cap(st.line.split(": ").pop()) + "." + (st.near ? " Your answers also sit close to a second style, the " + st.neighbor + ", so read both and keep the one that sounds like you." : "");
+    const warn = p.quality.filter((q) => !/neighboring style/.test(q));
+    const v = p.values;
+    const rows = [
+      { label: "Where you shine", text: cap(joinAnd(S3.map((a) => a.x.shine))) + "." },
+      { label: "What to watch", text: cap(joinAnd(S3.slice(0, 2).map((a) => a.x.watch))) + "." }
+    ];
+    if (v.rounds >= 3) rows.push({ label: "What gets your best work", text: cap(joinAnd(v.top.map((k) => VALUE_SUM[k].best))) + "." });
+
+    // You and other people: the closest style first, your own style, then your opposite.
+    const own = st.key, opp = st.opposite;
+    const nearKey = st.near ? Object.keys(STYLES).find((k) => STYLES[k].name === st.neighbor) : null;
+    const order = [nearKey, ...Object.keys(STYLES).filter((k) => k !== own && k !== opp && k !== nearKey), own, opp].filter((k, i, a) => k && a.indexOf(k) === i);
+    const pairs = order.map((k) => ({ b: k === own ? "Another " + STYLES[k].name : STYLES[k].name + (k === nearKey ? " (close to you)" : k === opp ? " (your opposite)" : ""), t: WORK_WITH[k] }));
+
+    const parts = [
+      { id: "why", title: "Why you're like this", teaser: "Where these habits come from", blocks: [
+        { type: "p", text: "Personality is part nature and part life. A review of family and twin studies with more than 100,000 people found that about 40% of the differences between people come from genes and 60% from life and surroundings. Traits also keep moving: most people grow calmer and more organized between 20 and 40." },
+        { type: "p", text: "Three things stand out in your answers:" },
+        { type: "points", items: S3.map((a) => ({ b: a.x.you, t: a.x.why })) },
+        { type: "note", text: "Sources: Vukasović and Bratko, 2015; Roberts and others, 2006. The full list is under \"See every detail\"." }
+      ] },
+      { id: "good", title: "What you're good at", teaser: "Three strengths, with proof from your own answers", blocks: [
+        { type: "points", items: S3.map((a) => {
+          const proof = proofFor(a.k, a.s, p, ans);
+          const mixed = t[a.k].agree === "different" ? "Your choices in the everyday scenes pointed a different way, so check this one with someone who knows you." : "";
+          return { b: a.x.good, t: [proof || noRef(a.lib.helps[0]) + ".", mixed].filter(Boolean).join(" ") };
+        }) }
+      ] },
+      { id: "harder", title: "What's harder for you", teaser: "Your strengths, pushed too far, with one fix each", blocks: [
+        { type: "points", items: S3.map((a) => ({ b: a.x.flip, t: noRef(a.lib.costs[0]) + ".", fix: noRef(a.lib.tryThis) })) }
+      ] },
+      { id: "people", title: "You and other people", teaser: "What to expect with each of the four styles", blocks: [
+        { type: "pairs", items: pairs },
+        { type: "note", text: "Style models say opposite styles clash the most and also cover each other's gaps. No study has tested that, so use this to start a conversation, not to judge someone." }
+      ] },
+      { id: "drives", title: "What drives you", teaser: "What gives you energy, and what to ask for", blocks: v.rounds >= 3 ? [
+        { type: "pairs", items: v.top.map((k) => ({ b: youForm(C.values[k].label), t: VALUE_SUM[k].ask })) },
+        { type: "p", text: cap(lc(youForm(C.values[v.bottom].label))) + " came last for you." }
+      ] : [{ type: "p", text: "Not enough value rounds were answered to rank what drives you." }] }
+    ];
+    return {
+      greeting: "Hey" + (name ? " " + name : "") + ", thank you for taking the test. Here's what your answers say about you.",
+      headline: "You're " + article + st.name,
+      lead,
+      warn: warn.length ? warn.join(" ") + " Read these results with extra care, or take the test again when you have 20 quiet minutes." : null,
+      rows, parts,
+      firstRead: "Know Me is a new test, so treat this as a first read: keep what fits, and question what doesn't with people who know you."
+    };
+  }
+
   // ---------- manual ----------
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -245,6 +370,7 @@
     sections.push({ id: "how", title: "The science in two minutes", blocks: [
       { type: "p", text: "Psychologists describe personality with five broad traits. The same five show up in many languages and cultures [R1]. No end of a trait is good or bad." },
       { type: "bullets", items: [
+        "Personality is part nature and part life: about 40% of the differences between people come from genes and 60% from life and surroundings [R65].",
         "A trait is an average. Your behavior swings from day to day, and the average across many days is stable [R4].",
         "Each trait has two halves, so two people with the same score can differ in which half drives it [R3].",
         "Traits predict real life a little at a time: in a large repeat study, 87% of 78 links held up [R7].",
@@ -369,9 +495,17 @@
       { type: "steps", items: [
         ["Save your AI instructions once", "Copy the box in \"Your AI instructions\" above and paste it where your AI keeps standing instructions (see the table below). From then on it applies to every new chat."],
         ["Add a line about your life now", "Under the box, add one or two lines the test can't know: what you do, and what you're working on these weeks."],
-        ["Give it everything for a big project", "Save your results as a PDF (the button on your results page), or use your Word copy if you have one, and add it to a Claude Project or a ChatGPT project as a file. The AI can then read all of your results, not just the box. The file holds every answer you gave, so add it only to an AI account you trust. For everyday use, the box alone is enough."],
+        ["Give it everything for a big project", "Save your results as a PDF (the button on your results page), or use your Word copy if you have one, and add it to a Claude Project or a ChatGPT project as a file. The AI can then read all of your results, not just the box. The file holds all of your results, so add it only to an AI account you trust. For everyday use, the box alone is enough."],
         ["Start with a check", "In a new chat, paste: \"Here are my Know Me results. Tell me in three lines how you'll adapt to me, and one thing you think they got wrong.\" Correct anything that misses."],
         ["Keep it current", "When a reply misses, change the one line that caused it. Take the test again every six months."]
+      ] },
+      { type: "prompts", label: "Good first questions to ask", items: [
+        "Here are my Know Me results. In three lines, tell me how you'll adapt to me, and one thing you think they got wrong.",
+        "I have a hard conversation coming up with [name]. Use my results to help me plan what to say and what to avoid.",
+        "Here's a decision I'm weighing: [describe it]. Bring it to me the way my results say works for me.",
+        "Pick one thing from \"What's harder for you\" in my results and give me a two-week plan to work on it.",
+        "I'm a " + p.style.name + ". I work with someone who seems to be a [style]. How should I adjust, and what should I ask of them?",
+        "Review this draft the way my results say I like feedback: [paste it]."
       ] },
       { type: "table", head: ["AI", "Where to paste your instructions"], rows: [
         ["Claude", "Click your initials (bottom left) > Settings > Instructions for Claude. For a single project: open the project and edit its instructions."],
@@ -417,7 +551,7 @@
       strengths: [top, second].map((k) => C.traits[k].name),
       values: p.values.rounds >= 3 ? p.values.top.map((k) => C.values[k].label) : []
     };
-    return { title: (name ? name + "'s" : "Your") + " Know Me results", subtitle: "The " + (p.style.label || p.style.name), version: C.version, profile: p, welcome, sections };
+    return { title: (name ? name + "'s" : "Your") + " Know Me results", subtitle: "The " + (p.style.label || p.style.name), version: C.version, profile: p, welcome, summary: summary(p, ans, name), sections };
   }
 
   function zip(a, b) { const n = Math.max(a.length, b.length); const r = []; for (let i = 0; i < n; i++) r.push([a[i] || "", b[i] || ""]); return r; }

@@ -24,6 +24,17 @@ for (let seed = 1; seed <= 300; seed++) {
   assert(!/undefined|NaN|\bnull\b(?!,)/.test(text.replace(/"(core|scenario|pairs|statements|pictures|nfc|nfcl|saysShort)":null/g, '')), 'broken text for seed ' + seed);
   for (const tag of text.match(/\[R\d+\]/g) || []) assert(require('../science.js')[tag.slice(1, -1)], 'unknown ref ' + tag);
   assert.deepStrictEqual(E.decode(E.encode(a, { name: 'x' })).a, a);
+  // the summary page (3.0-pilot.4): five parts, three rows or two, no broken text, every strength and flip side filled in
+  if (m.summary) {
+    const u = m.summary, st = JSON.stringify(u);
+    assert(!/undefined|NaN|\bnull\b|\[object/.test(st.replace(/"warn":null/, '')), 'broken summary for seed ' + seed);
+    assert.deepStrictEqual(u.parts.map((p) => p.id), ['why', 'good', 'harder', 'people', 'drives']);
+    assert(u.rows.length >= 2 && u.rows.every((r) => r.text.length > 10));
+    const pts = (id) => u.parts.find((p) => p.id === id).blocks.find((b) => b.type === 'points').items;
+    assert(pts('good').length === 3 && pts('harder').length === 3 && pts('harder').every((x) => x.fix), 'seed ' + seed);
+    assert.strictEqual(u.parts.find((p) => p.id === 'people').blocks[0].items.length, 4);
+    assert(/^You're an? /.test(u.headline));
+  }
   styles[m.profile.style.name] = (styles[m.profile.style.name] || 0) + 1; n++;
 }
 // empty answers must not crash

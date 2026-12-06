@@ -22,7 +22,13 @@ assert.strictEqual(toPerson.to, 'person@example.com');
 assert.match(toPerson.subject, /^Samscript, here are your Know Me results$/); // tags are stripped, letters kept
 assert(!/<script/i.test(toPerson.htmlBody), 'name must be cleaned');
 assert(toPerson.htmlBody.includes('https://example.github.io/know-me/#r=KM3-'), 'manual link missing');
-assert(toPerson.htmlBody.includes('Your AI instructions') && toPerson.htmlBody.includes('The research behind it') && toPerson.htmlBody.includes('305agentic-logo.png') && toPerson.htmlBody.includes('thank you for taking the test'));
+// the email is the summary (Example A): five parts open, plus buttons to the AI page and every detail
+assert(toPerson.htmlBody.includes('305agentic-logo.png') && toPerson.htmlBody.includes('thank you for taking the test'));
+for (const h of ["Why you're like this", "What you're good at", "What's harder for you", 'You and other people', 'What drives you', 'Where you shine', 'Try this:'])
+  assert(toPerson.htmlBody.includes(h.replace(/'/g, '&#39;')) || toPerson.htmlBody.includes(h), 'missing in email: ' + h);
+assert(/#r=KM3-[A-Za-z0-9_-]+&amp;v=ai/.test(toPerson.htmlBody) && /#r=KM3-[A-Za-z0-9_-]+&amp;v=detail/.test(toPerson.htmlBody), 'AI and detail buttons missing');
+assert(!toPerson.htmlBody.includes('The research behind it'), 'the full report stays online');
+assert(toPerson.body.includes('&v=ai') && toPerson.body.includes("WHAT YOU'RE GOOD AT"), 'plain-text version');
 assert.strictEqual(toOwner.to, 'owner@example.com');
 assert(toOwner.body.includes('KM3-') && toOwner.body.includes('person@example.com'));
 // the link in the email opens the same manual

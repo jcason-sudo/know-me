@@ -225,7 +225,7 @@
   function finish() {
     track(); shownAt = 0;
     if (S.mode === "friend") return friendDone();
-    S.done = true; S.pos = flow().length; save(); results();
+    S.done = true; S.pos = flow().length; save(); results("summary");
   }
 
   function friendDone() {
@@ -266,6 +266,12 @@
       case "map": return mapSvg(b);
       case "ai": { const text = b.lines.join("\n"); return el("div", { class: "aibox" }, el("ul", {}, b.lines.map((l) => el("li", {}, l))), copyBox(text)); }
       case "steps": return el("ol", { class: "steps" }, b.items.map(([h, t]) => el("li", {}, el("b", {}, h + ". "), refify(t))));
+      case "points": return el("ul", { class: "points" }, b.items.map((x) => el("li", {}, el("b", {}, x.b), x.t ? " " + x.t : "", x.fix ? el("span", { class: "fix" }, el("b", {}, "Try this: "), x.fix) : null)));
+      case "pairs": return el("ul", { class: "pairs" }, b.items.map((x) => el("li", {}, el("b", {}, x.b), x.t)));
+      case "prompts": return el("div", { class: "prompts" }, b.label ? el("p", { class: "label" }, b.label) : null, el("ul", {}, b.items.map((x) => {
+        const msg = el("span", { class: "small", role: "status" });
+        return el("li", {}, el("span", {}, "\u201c" + x + "\u201d"), " ", btn("Copy", async () => { try { await navigator.clipboard.writeText(x); msg.textContent = " Copied."; } catch (e) { msg.textContent = " Select the text and copy it."; } }, "link mini"), msg);
+      })));
       case "refs": return el("ol", { class: "refs" }, b.items.map((r) => el("li", { id: "ref-" + r.id }, el("b", {}, r.id + " "), r.finding + " ", r.url ? el("a", { href: r.url, target: "_blank", rel: "noopener" }, r.cite) : r.cite)));
       default: return null;
     }
@@ -284,9 +290,48 @@
     return el("div", { class: "mapwrap" }, svg);
   }
 
-  function results() {
+  // Results come in three views (James, 2026-12-05): the summary everyone sees first (Example A),
+  // "See every detail" (the full report) and "Use my results with AI" (instructions, steps, first questions).
+  let RV = "summary";
+  function go(v) { try { history.pushState({ kmv: v }, ""); } catch (e) { /* file:// or sandboxed */ } results(v); }
+  const backBtn = () => btn("\u2190 Back to your summary", () => go("summary"), "link back noprint");
+  const rfoot = () => el("footer", { class: "rfoot" }, el("img", { src: LOGO, alt: "305 Agentic", width: "100", height: "24" }), el("p", {}, "Know Me is a free pilot test by 305 Agentic, Miami. It describes tendencies, not a diagnosis. Version " + C.version + "."));
+  const startOver = () => S.mode !== "view"
+    ? btn("Start over", (ev) => { const b = ev.currentTarget; if (b.dataset.sure) { clearSaved(); S = null; home(); } else { b.dataset.sure = "1"; b.textContent = "Tap again to clear your answers and start over"; } }, "link")
+    : btn("Back to the start", () => { S = null; if (location.hash.startsWith("#r=")) history.replaceState(null, "", location.href.split("#")[0]); home(); }, "link");
+
+  function results(v) {
+    if (v) RV = v;
     let m;
     try { m = E.manual(S.answers, S.meta || {}); } catch (e) { view(el("main", {}, el("h2", {}, "Something went wrong building your results."), el("p", {}, String(e)))); return; }
+    if (!m.summary && RV === "summary") RV = "detail";
+    const head = el("header", { class: "rhead" }, brand(), el("span", { class: "rtag" }, "Know Me results"));
+    if (RV === "summary") view(el("main", { class: "manual sumpage" }, head, mailStatus(m), summaryView(m), rfoot()));
+    else if (RV === "ai") view(el("main", { class: "manual" }, head, backBtn(), aiView(m), backBtn(), rfoot()));
+    else view(el("main", { class: "manual" }, head, m.summary ? backBtn() : null, detailView(m), m.summary ? backBtn() : null, rfoot()));
+    if (location.hash && location.hash.startsWith("#ref-")) location.hash = "";
+  }
+
+  function summaryView(m) {
+    const u = m.summary;
+    const parts = u.parts.map((p, i) => el("details", { class: "part", open: i === 0 ? true : null },
+      el("summary", {}, el("h3", {}, p.title), el("span", {}, p.teaser)), el("div", { class: "partbody" }, p.blocks.map(block))));
+    return el("div", { class: "sum" },
+      el("p", { class: "hello" }, u.greeting),
+      u.warn ? el("div", { class: "callout" }, el("b", {}, "Before you read: "), u.warn) : null,
+      el("h1", {}, u.headline),
+      el("p", { class: "lead" }, u.lead),
+      el("dl", { class: "sfield" }, u.rows.flatMap((r) => [el("dt", {}, r.label), el("dd", {}, r.text)])),
+      el("h2", {}, "Go deeper: open any part"),
+      el("div", { class: "parts" }, parts),
+      el("div", { class: "btnrow noprint" }, btn("Use my results with AI", () => go("ai"), "go"), btn("See every detail", () => go("detail"), "secondary")),
+      el("div", { class: "quiet noprint" },
+        S.mode !== "view" ? btn("Send my results to someone", () => sendModal(m), "link") : null,
+        btn("Save as PDF", () => window.print(), "link"), startOver()),
+      el("p", { class: "small" }, u.firstRead));
+  }
+
+  function detailView(m) {
     const nav = el("nav", { class: "toc", "aria-label": "Sections" }, m.sections.map((s, i) => el("a", { href: "#sec-" + s.id }, (i + 1) + ". " + s.title)));
     const friendArea = el("div", { id: "friendview" });
     const actions = el("div", { class: "actions noprint" },
@@ -296,31 +341,28 @@
         el("p", {}, "Ask a friend to open this test and pick \"Describe a friend instead\". Paste the code they send you here."),
         el("textarea", { id: "fcode", class: "input", rows: "3", placeholder: "Paste a code that starts with KMF-" }),
         btn("Show their view", () => { try { const d = E.decode(document.getElementById("fcode").value); friendArea.replaceChildren(friendSection(E.friendCompare(S.answers, d.a), d.m)); friendArea.scrollIntoView(); } catch (e) { document.getElementById("fmsg").textContent = "That code didn't work. It should start with KMF-."; } }, "secondary"), el("p", { id: "fmsg", class: "err", role: "alert" })),
-      S.mode !== "view" ? btn("Start over", (ev) => { const b = ev.currentTarget; if (b.dataset.sure) { clearSaved(); S = null; home(); } else { b.dataset.sure = "1"; b.textContent = "Tap again to clear your answers and start over"; } }, "link") : btn("Back to the start", () => { S = null; if (location.hash.startsWith("#r=")) history.replaceState(null, "", location.href.split("#")[0]); home(); }, "link"));
+      startOver());
     const secs = m.sections.map((s, i) => el("section", { id: "sec-" + s.id }, el("h2", {}, el("span", { class: "num" }, String(i + 1)), s.title), s.blocks.map(block)));
-    view(el("main", { class: "manual" }, el("header", { class: "rhead" }, brand(), el("span", { class: "rtag" }, "Know Me results")), mailStatus(m), hero(m), actions, nav, secs.slice(0, 7), friendArea, secs.slice(7),
-      el("footer", { class: "rfoot" }, el("img", { src: LOGO, alt: "305 Agentic", width: "100", height: "24" }), el("p", {}, "Know Me is a free pilot test by 305 Agentic, Miami. It describes tendencies, not a diagnosis. Version " + C.version + "."))));
-    if (location.hash && location.hash.startsWith("#ref-")) location.hash = "";
+    return el("div", { class: "detail" },
+      el("h1", {}, m.summary ? "Every detail" : m.title),
+      el("p", { class: "lead" }, "All of your results in one place: each trait up close, your everyday choices, how you decide, what drives you, your style with other people, words that work for you, your AI instructions and the research behind it."),
+      actions, nav, secs.slice(0, 7), friendArea, secs.slice(7));
   }
 
-  // The first thing a person sees: a thank-you, their style and their five traits at a glance.
-  function hero(m) {
-    const w = m.welcome; const t = m.profile.traits;
-    if (!w) return el("section", { class: "hero" }, el("h1", {}, m.title));
-    const bars = el("div", { class: "hbars" }, ["E", "O", "A", "S", "C"].filter((k) => t[k].core != null).map((k) =>
-      el("div", { class: "hbar" }, el("span", { class: "hl" }, C.traits[k].name), el("span", { class: "ht" }, el("i", { style: "width:" + Math.round((t[k].core / 3) * 100) + "%" })), el("b", {}, t[k].core.toFixed(1)))));
-    return el("section", { class: "hero" },
-      el("p", { class: "hello" }, w.greeting),
-      el("p", { class: "hintro" }, w.intro),
-      el("div", { class: "stylecard" },
-        el("p", { class: "kicker" }, "Your personality style"),
-        el("h1", {}, w.style),
-        el("p", { class: "sline" }, w.styleLine + "."),
-        el("div", { class: "chips" },
-          el("span", { class: "chiplabel" }, "Top strengths"), ...w.strengths.map((x) => el("span", { class: "chip" }, x)),
-          w.values.length ? el("span", { class: "chiplabel" }, "What drives you") : null, ...w.values.map((x) => el("span", { class: "chip v" }, x)))),
-      bars,
-      el("p", { class: "small" }, "Each trait is your average on a 0 to 3 scale. " + (w.firstRead || "") + " Scroll down for what each one means for you."));
+  function aiView(m) {
+    const pick = m.sections.filter((s) => s.id === "ai" || s.id === "useai");
+    const cited = new Set(); JSON.stringify(pick).replace(/\[(R\d+)\]/g, (_, r) => cited.add(r));
+    const sci = m.sections.find((s) => s.id === "science");
+    const refs = sci ? sci.blocks.find((b) => b.type === "refs") : null;
+    const mine = refs ? { type: "refs", items: refs.items.filter((r) => cited.has(r.id)) } : null;
+    return el("div", { class: "aiview" },
+      el("h1", {}, "Use your results with AI"),
+      el("p", { class: "lead" }, "These instructions come from your answers. Save them once in Claude, ChatGPT, Gemini or Copilot, and every new chat starts out knowing how you like to work."),
+      pick.map((s) => el("section", { id: "sec-" + s.id }, el("h2", {}, s.id === "ai" ? "Your instructions, ready to paste" : "How to hand them over"), s.blocks.map(block))),
+      el("section", {}, el("h2", {}, "Give it the whole picture"),
+        el("p", {}, "For a big project, give the AI your full results as a file, not just the instructions. The PDF holds every section, so share it only with an AI account you trust."),
+        btn("Open every detail to save as a PDF", () => go("detail"), "secondary")),
+      mine && mine.items.length ? el("section", {}, el("h2", {}, "Why these lines work"), block(mine)) : null);
   }
 
   function friendSection(rows, meta) {
@@ -353,11 +395,14 @@
     if (!j.ok) throw new Error(j.error || "no reply");
   }
   // Results are emailed once, automatically, to the address given at sign-in.
+  let mailBox = null;
   function mailStatus(m) {
     if (S.mode === "view" || !S.email) return null;
+    if (mailBox && mailBox.km === S) return mailBox;
     const code = E.encode(S.answers, S.meta || {});
     const msg = el("p", {}, "");
     const box = el("div", { class: "mailstatus noprint", role: "status" }, msg);
+    box.km = S; mailBox = box;
     const mailto = "mailto:" + encodeURIComponent(S.email) + "?subject=" + encodeURIComponent("My Know Me results") + "&body=" + encodeURIComponent("My Know Me results: " + manualLink(code) + "\n\nResults code: " + code);
     const fallback = (why) => { box.classList.add("warn"); msg.replaceChildren(why + " ", el("a", { href: mailto }, "Send them to " + S.email + " from your mail app"), "."); };
     if (S.emailed) { msg.textContent = "Your results were sent to " + S.email + ". Check your spam folder if you don't see them."; return box; }
@@ -369,12 +414,20 @@
   }
 
   // ---------- start ----------
+  window.addEventListener("popstate", (e) => {
+    if (!S || !(S.done || S.mode === "view")) return;
+    const v = e.state && e.state.kmv;
+    if (!v && /^#(sec|ref)-/.test(location.hash)) return;
+    if (app.querySelector("main.manual")) results(v || "summary");
+  });
+  window.addEventListener("beforeprint", () => document.querySelectorAll("details.part").forEach((d) => { d.open = true; }));
   const hash = location.hash || "";
   if (hash.startsWith("#r=")) {
-    try { const d = E.decode(decodeURIComponent(hash.slice(3))); S = { name: d.m && d.m.name, answers: d.a, meta: d.m || {}, mode: "view" }; results(); }
+    const vm = hash.match(/[&?]v=(summary|detail|ai)\b/);
+    try { const d = E.decode(decodeURIComponent(hash.slice(3))); S = { name: d.m && d.m.name, answers: d.a, meta: d.m || {}, mode: "view" }; results(vm ? vm[1] : "summary"); }
     catch (e) { home(); }
   } else {
     const saved = load();
-    if (saved && saved.done) { S = saved; results(); } else home();
+    if (saved && saved.done) { S = saved; results("summary"); } else home();
   }
 })();

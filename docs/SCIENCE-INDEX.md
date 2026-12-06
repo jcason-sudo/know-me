@@ -117,3 +117,4 @@ Every DOI below was checked on 2026-12-04 against Crossref: each one opens the p
 | R62 | Short and extra-short forms of the BFI-2. | Soto & John (2017), *Journal of Research in Personality*. [doi:10.1016/j.jrp.2017.02.004](https://doi.org/10.1016/j.jrp.2017.02.004) |
 | R63 | Why Know Me does not sort people into 16 types: many people get a different type when they retake the Myers-Briggs. | Pittenger (2005), *Consulting Psychology Journal*. [doi:10.1037/1065-9293.57.3.210](https://doi.org/10.1037/1065-9293.57.3.210) |
 | R64 | Free, public-domain personality questions. | [International Personality Item Pool](https://ipip.ori.org/) |
+| R65 | About 40% of the differences in personality between people come from genes and 60% from environment, in a review of 62 samples with more than 100,000 people. | Vukasović & Bratko (2015), *Psychological Bulletin*. [doi:10.1037/bul0000017](https://doi.org/10.1037/bul0000017) |

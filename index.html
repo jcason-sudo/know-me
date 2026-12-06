@@ -79,8 +79,9 @@ table.mini th, table.mini td { border-bottom: 1px solid var(--line); padding: 4p
 .manual td { border-bottom: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
 .manual tbody tr:nth-child(even) td { background: var(--sand); }
 .tablewrap { overflow-x: auto; }
-.callout { background: var(--sand); border-left: 4px solid var(--red); padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
-.ref { font-size: 12px; font-weight: 700; color: var(--slate); text-decoration: none; vertical-align: super; padding: 0 1px; }
+.callout { background: var(--sand); padding: 12px 14px; border-radius: 10px; margin: 10px 0; }
+.callout > b:first-child { color: #B23D2E; }
+.ref { font-size: 13px; font-weight: 700; color: var(--slate); text-decoration: none; vertical-align: super; padding: 0 1px; }
 .toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
 .toc a { font-size: 14px; color: var(--slate); background: var(--sand); padding: 6px 10px; border-radius: 999px; text-decoration: none; }
 .actions { display: grid; gap: 4px; margin: 8px 0 14px; }
@@ -97,8 +98,8 @@ table.mini th, table.mini td { border-bottom: 1px solid var(--line); padding: 4p
 .mapwrap { max-width: 360px; margin: 10px auto; }
 .map .quad { fill: var(--sand); stroke: var(--line); }
 .map .quad.on { fill: #fff; stroke: var(--red); stroke-width: 2.5; }
-.map .qt { font: 700 12px "Public Sans", system-ui, sans-serif; fill: var(--ink); }
-.map .ax { font: 11px "Public Sans", system-ui, sans-serif; fill: var(--muted); }
+.map .qt { font: 700 13px "Public Sans", system-ui, sans-serif; fill: var(--ink); }
+.map .ax { font: 13px "Public Sans", system-ui, sans-serif; fill: var(--muted); }
 .map .dot { fill: var(--red); stroke: #fff; stroke-width: 2; }
 .aibox { background: var(--sand); border-radius: var(--radius); padding: 10px 14px; }
 .aibox ul { padding-left: 18px; margin: 4px 0 8px; }
@@ -110,7 +111,7 @@ table.mini th, table.mini td { border-bottom: 1px solid var(--line); padding: 4p
 dialog.modal { border: 0; border-radius: var(--radius); padding: 18px; max-width: 520px; width: calc(100% - 24px); }
 dialog.modal::backdrop { background: rgba(35, 40, 45, .45); }
 @media (max-width: 380px) { .kpi { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; } }
-@media print { .noprint, .toc, .btn, details { display: none !important; } body { font-size: 12pt; } main.manual { max-width: none; } .manual section { break-inside: auto; } h2 { break-after: avoid; } }
+@media print { .noprint, .toc, .btn, details.friend { display: none !important; } details.part > summary::after { display: none; } body { font-size: 12pt; } main.manual { max-width: none; } .manual section { break-inside: auto; } h2 { break-after: avoid; } }
 .emailcard { background: var(--sand); border-radius: var(--radius); padding: 12px 14px; margin: 10px 0 14px; }
 .emailcard h2 { font-size: 19px; margin: 2px 0 4px; }
 .emailcard .input { background: #fff; }
@@ -135,22 +136,6 @@ dialog.modal::backdrop { background: rgba(35, 40, 45, .45); }
 .signin .btn.big { width: 100%; text-align: center; margin-top: 10px; }
 .rhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 18px; }
 .rtag { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.hero { margin: 0 0 18px; }
-.hello { font-size: 26px; line-height: 1.2; font-weight: 800; margin: 4px 0 6px; }
-.hintro { font-size: 18px; color: var(--slate); margin: 0 0 16px; }
-.stylecard { background: var(--slate); color: #fff; border-radius: 18px; padding: 18px 18px 16px; }
-.stylecard .kicker { color: #F2B8AE; margin: 0 0 4px; }
-.stylecard h1 { color: #fff; font-size: 30px; margin: 0 0 6px; }
-.stylecard .sline { margin: 0 0 12px; color: #E6ECEE; font-size: 17px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
-.chiplabel { width: 100%; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #C9D3D6; margin-top: 6px; }
-.chip { background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 700; }
-.chip.v { background: var(--sand); }
-.hbars { display: grid; gap: 9px; margin: 16px 0 6px; }
-.hbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 1.1fr) 34px; gap: 10px; align-items: center; font-size: 15px; }
-.hbar .ht { height: 10px; background: var(--sand); border-radius: 999px; overflow: hidden; }
-.hbar .ht i { display: block; height: 100%; background: var(--red); border-radius: 999px; }
-.hbar b { text-align: right; font-variant-numeric: tabular-nums; }
 .mailstatus { border: 1.5px solid var(--slate); border-radius: var(--radius); padding: 10px 14px; margin: 0 0 14px; font-weight: 600; }
 .mailstatus p { margin: 0; }
 .mailstatus.ok { border-color: #2E7D4F; background: #EEF7F1; }
@@ -159,10 +144,50 @@ dialog.modal::backdrop { background: rgba(35, 40, 45, .45); }
 .manual section h2 .num { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: #fff; font-size: 15px; transform: translateY(-2px); }
 .rfoot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .rfoot img { display: block; height: 24px; width: auto; margin-bottom: 6px; }
-@media print { .stylecard { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .hbar .ht i, .manual section h2 .num { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+@media print { .sfield, .track i, .manual section h2 .num { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .signin .check[hidden] { display: none; }
 .manual section.hero { border-top: 0; margin-top: 0; padding-top: 0; }
 .mailstatus { font-size: 15px; }
+
+/* 3.0-pilot.4: results open on a summary (Example A), with "See every detail" and "Use my results with AI" views */
+.sum { max-width: 36rem; margin: 0 auto; }
+.sum .hello { font-size: 18px; margin: 8px 0 0; color: var(--slate); }
+.sum h1 { font-size: 31px; line-height: 1.15; letter-spacing: -0.02em; margin: 10px 0 12px; text-wrap: balance; }
+.sum h2 { font-size: 23px; line-height: 1.25; margin: 40px 0 6px; text-wrap: balance; }
+.sum .lead { font-size: 18.5px; line-height: 1.55; }
+.sfield { background: var(--sand); border-radius: var(--radius); padding: 18px 18px 4px; margin: 20px 0; line-height: 1.55; }
+.sfield dt { font-weight: 750; color: var(--slate); font-size: 16px; margin: 0 0 2px; }
+.sfield dd { margin: 0 0 16px; }
+details.part { border-top: 1px solid var(--line); }
+details.part:last-of-type { border-bottom: 1px solid var(--line); }
+details.part > summary { list-style: none; cursor: pointer; padding: 16px 38px 16px 0; position: relative; }
+details.part > summary::-webkit-details-marker { display: none; }
+details.part > summary::after { content: ""; position: absolute; right: 8px; top: 24px; width: 10px; height: 10px; border-right: 2.5px solid var(--slate); border-bottom: 2.5px solid var(--slate); transform: rotate(45deg); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+details.part[open] > summary::after { transform: rotate(-135deg); top: 29px; }
+details.part > summary h3 { margin: 0; color: var(--ink); font-size: 19px; }
+details.part > summary span { display: block; color: var(--muted); font-size: 16px; }
+details.part > summary:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.partbody { padding: 0 0 18px; line-height: 1.6; }
+.points { padding-left: 20px; margin: 0 0 14px; }
+.points li { margin: 0 0 12px; }
+.points .fix { display: block; margin-top: 4px; }
+.points .fix b { color: var(--red); }
+.pairs { list-style: none; padding: 0; margin: 0 0 14px; }
+.pairs li { padding: 10px 0; border-top: 1px solid var(--line); }
+.pairs li:first-child { border-top: 0; padding-top: 0; }
+.pairs li b { display: block; color: var(--slate); }
+.btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 8px; }
+.btnrow .btn { margin: 0; text-align: center; }
+.btn.go { background: var(--red); border-color: var(--red); color: #fff; }
+.quiet { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 4px 0 10px; }
+.quiet .btn.link { padding-left: 0; padding-right: 0; }
+.btn.back { padding-left: 0; margin: 0 0 6px; }
+.prompts ul { padding-left: 20px; margin: 4px 0 14px; }
+.prompts li { margin: 0 0 10px; }
+.btn.mini { display: inline; padding: 0 2px; font-size: 15px; }
+.detail .lead, .aiview .lead { margin-bottom: 14px; }
+@media (max-width: 380px) { .sum h1 { font-size: 27px; } }
+@media (prefers-reduced-motion: reduce) { details.part > summary::after { transition: none; } }
 </style>
 </head>
 <body>
@@ -190,7 +215,7 @@ dialog.modal::backdrop { background: rgba(35, 40, 45, .45); }
 (function (root) {
   "use strict";
 
-  const version = "3.0-pilot.3";
+  const version = "3.0-pilot.4";
 
   const chapters = [
     { id: "warm", title: "Warm-up", intro: "Two quick picks to get going. There are no right answers." },
@@ -821,6 +846,11 @@ dialog.modal::backdrop { background: rgba(35, 40, 45, .45); }
   "finding": "Free, public-domain personality questions.",
   "cite": "International Personality Item Pool",
   "url": "https://ipip.ori.org/"
+ },
+ "R65": {
+  "finding": "About 40% of the differences in personality between people come from genes and 60% from environment, in a review of 62 samples with more than 100,000 people.",
+  "cite": "Vukasović & Bratko (2015), Psychological Bulletin",
+  "url": "https://doi.org/10.1037/bul0000017"
  }
 };
 if (typeof module === 'object' && module.exports) module.exports = science; else root.KnowMe3Science = science; })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1026,6 +1056,131 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
     avoidant: "putting hard calls off until you have to make them"
   };
 
+  // ---------- summary page (Example A, chosen by James 2026-12-05) ----------
+  // Per trait and side: what you're like (you), why (why), a short strength (shine),
+  // a short watch-out (watch) and the headline of the flip side (flip).
+  const SUM = {
+    E: {
+      high: { good: "Getting people moving.", you: "You get energy from people.", why: "A good talk, a win or praise gives you a real lift, so company recharges you.", shine: "getting people moving", watch: "talking over quieter people", flip: "You can fill the room." },
+      low: { good: "Thinking before you speak.", you: "You recharge on your own.", why: "Company and noise give you only a small lift, so quiet time is where you refill.", shine: "thinking before you speak", watch: "keeping good ideas to yourself", flip: "Your ideas can go unheard." },
+      middle: { good: "Fitting the room.", you: "You can go either way with people.", why: "Company gives you some lift, but not a big one, so you can lead a group or work alone.", shine: "leading a group or working alone as needed", watch: "leaving people unsure which side of you to expect", flip: "People may not know which you to expect." }
+    },
+    O: {
+      high: { good: "Finding better ways.", you: "You're curious.", why: "You notice lots of options and get bored with repetition quickly.", shine: "spotting better ways", watch: "starting new things before finishing old ones", flip: "New ideas can pull you off course." },
+      low: { good: "Sticking with what works.", you: "You stick with what works.", why: "You trust what has worked before, so a new way has to prove itself first.", shine: "sticking with what works", watch: "passing on a better way because it's new", flip: "You may pass on a better way." },
+      middle: { good: "Trying new things with care.", you: "You're open, once you see a reason.", why: "You like a new idea when someone can show you why it's better.", shine: "trying new things without dropping what works", watch: "waiting too long for proof", flip: "You may wait too long for proof." }
+    },
+    A: {
+      high: { good: "Hearing the other side.", you: "You make room for others.", why: "You feel for people quickly, and that pulls you toward helping and keeping the peace.", shine: "listening before you push", watch: "keeping a hard truth to yourself to keep the peace", flip: "Kindness can hide a hard truth." },
+      low: { good: "Saying what you think.", you: "You say what you think.", why: "Getting it right matters more to you than keeping everyone comfortable.", shine: "saying what you think", watch: "coming across as harsh", flip: "Directness can land as harsh." },
+      middle: { good: "Being kind and firm.", you: "You're kind but firm.", why: "You care about getting along, but not at any price.", shine: "being kind and still pushing back", watch: "leaving people unsure where you stand", flip: "People may not know where you stand." }
+    },
+    S: {
+      high: { good: "Staying steady under pressure.", you: "You stay calm.", why: "Some people feel a setback hard and for a long time. You feel it less and settle faster, so you can think while others worry.", shine: "staying calm when plans break", watch: "missing a risk that worries others", flip: "Calm can look like you don't care." },
+      low: { good: "Spotting risks early.", you: "You feel things strongly.", why: "Setbacks hit you hard and stay with you, which also keeps you alert to what could go wrong.", shine: "spotting risks early", watch: "letting worry eat your energy", flip: "Worry can eat your energy." },
+      middle: { good: "Keeping stress in check.", you: "You handle stress fairly well.", why: "Stress reaches you, but it rarely takes over.", shine: "noticing risks without getting stuck on them", watch: "letting stress build quietly in a busy week", flip: "Stress can build quietly." }
+    },
+    C: {
+      high: { good: "Getting things done.", you: "You plan and follow through.", why: "You decide what comes first and do what you promised without a reminder.", shine: "planning and finishing", watch: "holding on to a plan after it stops working", flip: "Your plan can outlive its use." },
+      low: { good: "Rolling with change.", you: "You stay flexible.", why: "You'd rather respond to what comes than lock in a plan.", shine: "staying flexible when plans change", watch: "letting loose ends pile up", flip: "Loose ends can pile up." },
+      middle: { good: "Planning when it counts.", you: "You plan when it counts.", why: "You plan when the stakes are high and go with the flow when they aren't.", shine: "planning when it counts", watch: "letting things slip in busy weeks", flip: "Things can slip in busy weeks." }
+    }
+  };
+  const VALUE_SUM = {
+    selfDirection: { best: "room to choose your own route", ask: "Agree on the goal, then pick the route yourself." },
+    stimulation: { best: "variety and new ideas", ask: "Ask for a mix of tasks and room to try new ideas." },
+    hedonism: { best: "time to enjoy the work and the people", ask: "Make time to enjoy the work and the people around it." },
+    achievement: { best: "a clear goal and credit when it lands", ask: "Ask for clear goals and specific credit when you reach them." },
+    power: { best: "a real say in decisions", ask: "Ask for a real say in decisions." },
+    security: { best: "notice before things change", ask: "Ask for notice before changes, and a clear plan B." },
+    conformity: { best: "clear rules up front", ask: "Ask for clear rules and expectations up front." },
+    tradition: { best: "respect for how things are done", ask: "Ask for the reason when something that has always worked changes." },
+    benevolence: { best: "work that helps people you care about", ask: "Look for work that helps people you care about, and protect time for them." },
+    universalism: { best: "fair treatment and work that does some good", ask: "Look for fair rules and work that does some good beyond the group." }
+  };
+  // How each everyday scene reads after "When ..." (past tense), for the proof lines.
+  const WHEN = {
+    D1: "your group was about to meet with no plan", D2: "a fallen tree blocked your usual way", D3: "you and a friend disagreed about how to set up an event",
+    D4: "a promise came due sooner than you thought", D5: "a friend showed you a new way to do a weekly task", D6: "you spotted a mistake halfway through putting a shelf together",
+    D7: "a friend called, upset, on a busy day", D8: "you pictured a free Saturday with no plans"
+  };
+  const noRef = (s) => String(s).replace(/\s*\[R\d+\](,\s*\[R\d+\])*/g, "");
+  const youForm = (s) => s.replace(/\bI do\b/g, "you do").replace(/\bmy\b/g, "your").replace(/\bme\b/g, "you");
+  const joinAnd = (a) => (a.length <= 1 ? a.join("") : a.length === 2 ? a.join(" and ") : a.slice(0, -1).join(", ") + ", and " + a[a.length - 1]);
+
+  // The person's own answer that backs up a strength: a scene choice first, then a strong statement answer.
+  function proofFor(k, sd, p, ans) {
+    if (sd === "middle") return null;
+    const scenes = C.screens.filter((x) => x.format === "scenario" && ans[x.id] && WHEN[x.id]).map((s) => ({ s, o: s.options.find((x) => x.id === ans[s.id]) }))
+      .filter(({ o }) => o && o.keys && k in o.keys && (sd === "high" ? o.keys[k] >= 2 : o.keys[k] <= 1))
+      .sort((a, b) => (sd === "high" ? b.o.keys[k] - a.o.keys[k] : a.o.keys[k] - b.o.keys[k]));
+    if (scenes.length) { const { s, o } = scenes[0]; return "When " + WHEN[s.id] + ", you chose to " + o.story.replace("until you understand", "until you understood") + "."; }
+    const ev = p.traits[k].evidence.filter((e) => e.format === "statement" && (e.raw === 3 || e.raw === 0) && (sd === "high" ? itemScore(byId[e.id], e.raw) >= 2 : itemScore(byId[e.id], e.raw) <= 1));
+    if (!ev.length) return null;
+    const s = byId[ev[0].id];
+    return "You answered \"" + twoTapLabel(s, ev[0].raw) + "\" to \"" + s.text.replace(/\.$/, "") + ".\"";
+  }
+
+  function summary(p, ans, name) {
+    const t = p.traits;
+    const keys = TRAITS.filter((k) => t[k].core != null);
+    if (keys.length < 3) return null;
+    const pron = keys.slice().sort((a, b) => Math.abs(t[b].core - 1.5) - Math.abs(t[a].core - 1.5)).slice(0, 3);
+    const sd = (k) => side(t[k].band);
+    const S3 = pron.map((k) => ({ k, s: sd(k), x: SUM[k][sd(k)], lib: T[k][sd(k)] }));
+    const st = p.style;
+    const article = /^[AEIOU]/.test(st.name) ? "an " : "a ";
+    const lead = cap(st.line.split(": ").pop()) + "." + (st.near ? " Your answers also sit close to a second style, the " + st.neighbor + ", so read both and keep the one that sounds like you." : "");
+    const warn = p.quality.filter((q) => !/neighboring style/.test(q));
+    const v = p.values;
+    const rows = [
+      { label: "Where you shine", text: cap(joinAnd(S3.map((a) => a.x.shine))) + "." },
+      { label: "What to watch", text: cap(joinAnd(S3.slice(0, 2).map((a) => a.x.watch))) + "." }
+    ];
+    if (v.rounds >= 3) rows.push({ label: "What gets your best work", text: cap(joinAnd(v.top.map((k) => VALUE_SUM[k].best))) + "." });
+
+    // You and other people: the closest style first, your own style, then your opposite.
+    const own = st.key, opp = st.opposite;
+    const nearKey = st.near ? Object.keys(STYLES).find((k) => STYLES[k].name === st.neighbor) : null;
+    const order = [nearKey, ...Object.keys(STYLES).filter((k) => k !== own && k !== opp && k !== nearKey), own, opp].filter((k, i, a) => k && a.indexOf(k) === i);
+    const pairs = order.map((k) => ({ b: k === own ? "Another " + STYLES[k].name : STYLES[k].name + (k === nearKey ? " (close to you)" : k === opp ? " (your opposite)" : ""), t: WORK_WITH[k] }));
+
+    const parts = [
+      { id: "why", title: "Why you're like this", teaser: "Where these habits come from", blocks: [
+        { type: "p", text: "Personality is part nature and part life. A review of family and twin studies with more than 100,000 people found that about 40% of the differences between people come from genes and 60% from life and surroundings. Traits also keep moving: most people grow calmer and more organized between 20 and 40." },
+        { type: "p", text: "Three things stand out in your answers:" },
+        { type: "points", items: S3.map((a) => ({ b: a.x.you, t: a.x.why })) },
+        { type: "note", text: "Sources: Vukasović and Bratko, 2015; Roberts and others, 2006. The full list is under \"See every detail\"." }
+      ] },
+      { id: "good", title: "What you're good at", teaser: "Three strengths, with proof from your own answers", blocks: [
+        { type: "points", items: S3.map((a) => {
+          const proof = proofFor(a.k, a.s, p, ans);
+          const mixed = t[a.k].agree === "different" ? "Your choices in the everyday scenes pointed a different way, so check this one with someone who knows you." : "";
+          return { b: a.x.good, t: [proof || noRef(a.lib.helps[0]) + ".", mixed].filter(Boolean).join(" ") };
+        }) }
+      ] },
+      { id: "harder", title: "What's harder for you", teaser: "Your strengths, pushed too far, with one fix each", blocks: [
+        { type: "points", items: S3.map((a) => ({ b: a.x.flip, t: noRef(a.lib.costs[0]) + ".", fix: noRef(a.lib.tryThis) })) }
+      ] },
+      { id: "people", title: "You and other people", teaser: "What to expect with each of the four styles", blocks: [
+        { type: "pairs", items: pairs },
+        { type: "note", text: "Style models say opposite styles clash the most and also cover each other's gaps. No study has tested that, so use this to start a conversation, not to judge someone." }
+      ] },
+      { id: "drives", title: "What drives you", teaser: "What gives you energy, and what to ask for", blocks: v.rounds >= 3 ? [
+        { type: "pairs", items: v.top.map((k) => ({ b: youForm(C.values[k].label), t: VALUE_SUM[k].ask })) },
+        { type: "p", text: cap(lc(youForm(C.values[v.bottom].label))) + " came last for you." }
+      ] : [{ type: "p", text: "Not enough value rounds were answered to rank what drives you." }] }
+    ];
+    return {
+      greeting: "Hey" + (name ? " " + name : "") + ", thank you for taking the test. Here's what your answers say about you.",
+      headline: "You're " + article + st.name,
+      lead,
+      warn: warn.length ? warn.join(" ") + " Read these results with extra care, or take the test again when you have 20 quiet minutes." : null,
+      rows, parts,
+      firstRead: "Know Me is a new test, so treat this as a first read: keep what fits, and question what doesn't with people who know you."
+    };
+  }
+
   // ---------- manual ----------
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -1072,6 +1227,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
     sections.push({ id: "how", title: "The science in two minutes", blocks: [
       { type: "p", text: "Psychologists describe personality with five broad traits. The same five show up in many languages and cultures [R1]. No end of a trait is good or bad." },
       { type: "bullets", items: [
+        "Personality is part nature and part life: about 40% of the differences between people come from genes and 60% from life and surroundings [R65].",
         "A trait is an average. Your behavior swings from day to day, and the average across many days is stable [R4].",
         "Each trait has two halves, so two people with the same score can differ in which half drives it [R3].",
         "Traits predict real life a little at a time: in a large repeat study, 87% of 78 links held up [R7].",
@@ -1196,9 +1352,17 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
       { type: "steps", items: [
         ["Save your AI instructions once", "Copy the box in \"Your AI instructions\" above and paste it where your AI keeps standing instructions (see the table below). From then on it applies to every new chat."],
         ["Add a line about your life now", "Under the box, add one or two lines the test can't know: what you do, and what you're working on these weeks."],
-        ["Give it everything for a big project", "Save your results as a PDF (the button on your results page), or use your Word copy if you have one, and add it to a Claude Project or a ChatGPT project as a file. The AI can then read all of your results, not just the box. The file holds every answer you gave, so add it only to an AI account you trust. For everyday use, the box alone is enough."],
+        ["Give it everything for a big project", "Save your results as a PDF (the button on your results page), or use your Word copy if you have one, and add it to a Claude Project or a ChatGPT project as a file. The AI can then read all of your results, not just the box. The file holds all of your results, so add it only to an AI account you trust. For everyday use, the box alone is enough."],
         ["Start with a check", "In a new chat, paste: \"Here are my Know Me results. Tell me in three lines how you'll adapt to me, and one thing you think they got wrong.\" Correct anything that misses."],
         ["Keep it current", "When a reply misses, change the one line that caused it. Take the test again every six months."]
+      ] },
+      { type: "prompts", label: "Good first questions to ask", items: [
+        "Here are my Know Me results. In three lines, tell me how you'll adapt to me, and one thing you think they got wrong.",
+        "I have a hard conversation coming up with [name]. Use my results to help me plan what to say and what to avoid.",
+        "Here's a decision I'm weighing: [describe it]. Bring it to me the way my results say works for me.",
+        "Pick one thing from \"What's harder for you\" in my results and give me a two-week plan to work on it.",
+        "I'm a " + p.style.name + ". I work with someone who seems to be a [style]. How should I adjust, and what should I ask of them?",
+        "Review this draft the way my results say I like feedback: [paste it]."
       ] },
       { type: "table", head: ["AI", "Where to paste your instructions"], rows: [
         ["Claude", "Click your initials (bottom left) > Settings > Instructions for Claude. For a single project: open the project and edit its instructions."],
@@ -1244,7 +1408,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
       strengths: [top, second].map((k) => C.traits[k].name),
       values: p.values.rounds >= 3 ? p.values.top.map((k) => C.values[k].label) : []
     };
-    return { title: (name ? name + "'s" : "Your") + " Know Me results", subtitle: "The " + (p.style.label || p.style.name), version: C.version, profile: p, welcome, sections };
+    return { title: (name ? name + "'s" : "Your") + " Know Me results", subtitle: "The " + (p.style.label || p.style.name), version: C.version, profile: p, welcome, summary: summary(p, ans, name), sections };
   }
 
   function zip(a, b) { const n = Math.max(a.length, b.length); const r = []; for (let i = 0; i < n; i++) r.push([a[i] || "", b[i] || ""]); return r; }
@@ -1557,7 +1721,7 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
   function finish() {
     track(); shownAt = 0;
     if (S.mode === "friend") return friendDone();
-    S.done = true; S.pos = flow().length; save(); results();
+    S.done = true; S.pos = flow().length; save(); results("summary");
   }
 
   function friendDone() {
@@ -1598,6 +1762,12 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
       case "map": return mapSvg(b);
       case "ai": { const text = b.lines.join("\n"); return el("div", { class: "aibox" }, el("ul", {}, b.lines.map((l) => el("li", {}, l))), copyBox(text)); }
       case "steps": return el("ol", { class: "steps" }, b.items.map(([h, t]) => el("li", {}, el("b", {}, h + ". "), refify(t))));
+      case "points": return el("ul", { class: "points" }, b.items.map((x) => el("li", {}, el("b", {}, x.b), x.t ? " " + x.t : "", x.fix ? el("span", { class: "fix" }, el("b", {}, "Try this: "), x.fix) : null)));
+      case "pairs": return el("ul", { class: "pairs" }, b.items.map((x) => el("li", {}, el("b", {}, x.b), x.t)));
+      case "prompts": return el("div", { class: "prompts" }, b.label ? el("p", { class: "label" }, b.label) : null, el("ul", {}, b.items.map((x) => {
+        const msg = el("span", { class: "small", role: "status" });
+        return el("li", {}, el("span", {}, "\u201c" + x + "\u201d"), " ", btn("Copy", async () => { try { await navigator.clipboard.writeText(x); msg.textContent = " Copied."; } catch (e) { msg.textContent = " Select the text and copy it."; } }, "link mini"), msg);
+      })));
       case "refs": return el("ol", { class: "refs" }, b.items.map((r) => el("li", { id: "ref-" + r.id }, el("b", {}, r.id + " "), r.finding + " ", r.url ? el("a", { href: r.url, target: "_blank", rel: "noopener" }, r.cite) : r.cite)));
       default: return null;
     }
@@ -1616,9 +1786,48 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
     return el("div", { class: "mapwrap" }, svg);
   }
 
-  function results() {
+  // Results come in three views (James, 2026-12-05): the summary everyone sees first (Example A),
+  // "See every detail" (the full report) and "Use my results with AI" (instructions, steps, first questions).
+  let RV = "summary";
+  function go(v) { try { history.pushState({ kmv: v }, ""); } catch (e) { /* file:// or sandboxed */ } results(v); }
+  const backBtn = () => btn("\u2190 Back to your summary", () => go("summary"), "link back noprint");
+  const rfoot = () => el("footer", { class: "rfoot" }, el("img", { src: LOGO, alt: "305 Agentic", width: "100", height: "24" }), el("p", {}, "Know Me is a free pilot test by 305 Agentic, Miami. It describes tendencies, not a diagnosis. Version " + C.version + "."));
+  const startOver = () => S.mode !== "view"
+    ? btn("Start over", (ev) => { const b = ev.currentTarget; if (b.dataset.sure) { clearSaved(); S = null; home(); } else { b.dataset.sure = "1"; b.textContent = "Tap again to clear your answers and start over"; } }, "link")
+    : btn("Back to the start", () => { S = null; if (location.hash.startsWith("#r=")) history.replaceState(null, "", location.href.split("#")[0]); home(); }, "link");
+
+  function results(v) {
+    if (v) RV = v;
     let m;
     try { m = E.manual(S.answers, S.meta || {}); } catch (e) { view(el("main", {}, el("h2", {}, "Something went wrong building your results."), el("p", {}, String(e)))); return; }
+    if (!m.summary && RV === "summary") RV = "detail";
+    const head = el("header", { class: "rhead" }, brand(), el("span", { class: "rtag" }, "Know Me results"));
+    if (RV === "summary") view(el("main", { class: "manual sumpage" }, head, mailStatus(m), summaryView(m), rfoot()));
+    else if (RV === "ai") view(el("main", { class: "manual" }, head, backBtn(), aiView(m), backBtn(), rfoot()));
+    else view(el("main", { class: "manual" }, head, m.summary ? backBtn() : null, detailView(m), m.summary ? backBtn() : null, rfoot()));
+    if (location.hash && location.hash.startsWith("#ref-")) location.hash = "";
+  }
+
+  function summaryView(m) {
+    const u = m.summary;
+    const parts = u.parts.map((p, i) => el("details", { class: "part", open: i === 0 ? true : null },
+      el("summary", {}, el("h3", {}, p.title), el("span", {}, p.teaser)), el("div", { class: "partbody" }, p.blocks.map(block))));
+    return el("div", { class: "sum" },
+      el("p", { class: "hello" }, u.greeting),
+      u.warn ? el("div", { class: "callout" }, el("b", {}, "Before you read: "), u.warn) : null,
+      el("h1", {}, u.headline),
+      el("p", { class: "lead" }, u.lead),
+      el("dl", { class: "sfield" }, u.rows.flatMap((r) => [el("dt", {}, r.label), el("dd", {}, r.text)])),
+      el("h2", {}, "Go deeper: open any part"),
+      el("div", { class: "parts" }, parts),
+      el("div", { class: "btnrow noprint" }, btn("Use my results with AI", () => go("ai"), "go"), btn("See every detail", () => go("detail"), "secondary")),
+      el("div", { class: "quiet noprint" },
+        S.mode !== "view" ? btn("Send my results to someone", () => sendModal(m), "link") : null,
+        btn("Save as PDF", () => window.print(), "link"), startOver()),
+      el("p", { class: "small" }, u.firstRead));
+  }
+
+  function detailView(m) {
     const nav = el("nav", { class: "toc", "aria-label": "Sections" }, m.sections.map((s, i) => el("a", { href: "#sec-" + s.id }, (i + 1) + ". " + s.title)));
     const friendArea = el("div", { id: "friendview" });
     const actions = el("div", { class: "actions noprint" },
@@ -1628,31 +1837,28 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
         el("p", {}, "Ask a friend to open this test and pick \"Describe a friend instead\". Paste the code they send you here."),
         el("textarea", { id: "fcode", class: "input", rows: "3", placeholder: "Paste a code that starts with KMF-" }),
         btn("Show their view", () => { try { const d = E.decode(document.getElementById("fcode").value); friendArea.replaceChildren(friendSection(E.friendCompare(S.answers, d.a), d.m)); friendArea.scrollIntoView(); } catch (e) { document.getElementById("fmsg").textContent = "That code didn't work. It should start with KMF-."; } }, "secondary"), el("p", { id: "fmsg", class: "err", role: "alert" })),
-      S.mode !== "view" ? btn("Start over", (ev) => { const b = ev.currentTarget; if (b.dataset.sure) { clearSaved(); S = null; home(); } else { b.dataset.sure = "1"; b.textContent = "Tap again to clear your answers and start over"; } }, "link") : btn("Back to the start", () => { S = null; if (location.hash.startsWith("#r=")) history.replaceState(null, "", location.href.split("#")[0]); home(); }, "link"));
+      startOver());
     const secs = m.sections.map((s, i) => el("section", { id: "sec-" + s.id }, el("h2", {}, el("span", { class: "num" }, String(i + 1)), s.title), s.blocks.map(block)));
-    view(el("main", { class: "manual" }, el("header", { class: "rhead" }, brand(), el("span", { class: "rtag" }, "Know Me results")), mailStatus(m), hero(m), actions, nav, secs.slice(0, 7), friendArea, secs.slice(7),
-      el("footer", { class: "rfoot" }, el("img", { src: LOGO, alt: "305 Agentic", width: "100", height: "24" }), el("p", {}, "Know Me is a free pilot test by 305 Agentic, Miami. It describes tendencies, not a diagnosis. Version " + C.version + "."))));
-    if (location.hash && location.hash.startsWith("#ref-")) location.hash = "";
+    return el("div", { class: "detail" },
+      el("h1", {}, m.summary ? "Every detail" : m.title),
+      el("p", { class: "lead" }, "All of your results in one place: each trait up close, your everyday choices, how you decide, what drives you, your style with other people, words that work for you, your AI instructions and the research behind it."),
+      actions, nav, secs.slice(0, 7), friendArea, secs.slice(7));
   }
 
-  // The first thing a person sees: a thank-you, their style and their five traits at a glance.
-  function hero(m) {
-    const w = m.welcome; const t = m.profile.traits;
-    if (!w) return el("section", { class: "hero" }, el("h1", {}, m.title));
-    const bars = el("div", { class: "hbars" }, ["E", "O", "A", "S", "C"].filter((k) => t[k].core != null).map((k) =>
-      el("div", { class: "hbar" }, el("span", { class: "hl" }, C.traits[k].name), el("span", { class: "ht" }, el("i", { style: "width:" + Math.round((t[k].core / 3) * 100) + "%" })), el("b", {}, t[k].core.toFixed(1)))));
-    return el("section", { class: "hero" },
-      el("p", { class: "hello" }, w.greeting),
-      el("p", { class: "hintro" }, w.intro),
-      el("div", { class: "stylecard" },
-        el("p", { class: "kicker" }, "Your personality style"),
-        el("h1", {}, w.style),
-        el("p", { class: "sline" }, w.styleLine + "."),
-        el("div", { class: "chips" },
-          el("span", { class: "chiplabel" }, "Top strengths"), ...w.strengths.map((x) => el("span", { class: "chip" }, x)),
-          w.values.length ? el("span", { class: "chiplabel" }, "What drives you") : null, ...w.values.map((x) => el("span", { class: "chip v" }, x)))),
-      bars,
-      el("p", { class: "small" }, "Each trait is your average on a 0 to 3 scale. " + (w.firstRead || "") + " Scroll down for what each one means for you."));
+  function aiView(m) {
+    const pick = m.sections.filter((s) => s.id === "ai" || s.id === "useai");
+    const cited = new Set(); JSON.stringify(pick).replace(/\[(R\d+)\]/g, (_, r) => cited.add(r));
+    const sci = m.sections.find((s) => s.id === "science");
+    const refs = sci ? sci.blocks.find((b) => b.type === "refs") : null;
+    const mine = refs ? { type: "refs", items: refs.items.filter((r) => cited.has(r.id)) } : null;
+    return el("div", { class: "aiview" },
+      el("h1", {}, "Use your results with AI"),
+      el("p", { class: "lead" }, "These instructions come from your answers. Save them once in Claude, ChatGPT, Gemini or Copilot, and every new chat starts out knowing how you like to work."),
+      pick.map((s) => el("section", { id: "sec-" + s.id }, el("h2", {}, s.id === "ai" ? "Your instructions, ready to paste" : "How to hand them over"), s.blocks.map(block))),
+      el("section", {}, el("h2", {}, "Give it the whole picture"),
+        el("p", {}, "For a big project, give the AI your full results as a file, not just the instructions. The PDF holds every section, so share it only with an AI account you trust."),
+        btn("Open every detail to save as a PDF", () => go("detail"), "secondary")),
+      mine && mine.items.length ? el("section", {}, el("h2", {}, "Why these lines work"), block(mine)) : null);
   }
 
   function friendSection(rows, meta) {
@@ -1685,11 +1891,14 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
     if (!j.ok) throw new Error(j.error || "no reply");
   }
   // Results are emailed once, automatically, to the address given at sign-in.
+  let mailBox = null;
   function mailStatus(m) {
     if (S.mode === "view" || !S.email) return null;
+    if (mailBox && mailBox.km === S) return mailBox;
     const code = E.encode(S.answers, S.meta || {});
     const msg = el("p", {}, "");
     const box = el("div", { class: "mailstatus noprint", role: "status" }, msg);
+    box.km = S; mailBox = box;
     const mailto = "mailto:" + encodeURIComponent(S.email) + "?subject=" + encodeURIComponent("My Know Me results") + "&body=" + encodeURIComponent("My Know Me results: " + manualLink(code) + "\n\nResults code: " + code);
     const fallback = (why) => { box.classList.add("warn"); msg.replaceChildren(why + " ", el("a", { href: mailto }, "Send them to " + S.email + " from your mail app"), "."); };
     if (S.emailed) { msg.textContent = "Your results were sent to " + S.email + ". Check your spam folder if you don't see them."; return box; }
@@ -1701,13 +1910,21 @@ if (typeof module === 'object' && module.exports) module.exports = science; else
   }
 
   // ---------- start ----------
+  window.addEventListener("popstate", (e) => {
+    if (!S || !(S.done || S.mode === "view")) return;
+    const v = e.state && e.state.kmv;
+    if (!v && /^#(sec|ref)-/.test(location.hash)) return;
+    if (app.querySelector("main.manual")) results(v || "summary");
+  });
+  window.addEventListener("beforeprint", () => document.querySelectorAll("details.part").forEach((d) => { d.open = true; }));
   const hash = location.hash || "";
   if (hash.startsWith("#r=")) {
-    try { const d = E.decode(decodeURIComponent(hash.slice(3))); S = { name: d.m && d.m.name, answers: d.a, meta: d.m || {}, mode: "view" }; results(); }
+    const vm = hash.match(/[&?]v=(summary|detail|ai)\b/);
+    try { const d = E.decode(decodeURIComponent(hash.slice(3))); S = { name: d.m && d.m.name, answers: d.a, meta: d.m || {}, mode: "view" }; results(vm ? vm[1] : "summary"); }
     catch (e) { home(); }
   } else {
     const saved = load();
-    if (saved && saved.done) { S = saved; results(); } else home();
+    if (saved && saved.done) { S = saved; results("summary"); } else home();
   }
 })();
 </script>

@@ -53,9 +53,25 @@ with sync_playwright() as p:
             shot(pg, "order-done"); pg.click("button.next"); continue
         raise SystemExit("Unknown screen " + cls)
     assert pg.locator("main.manual").count(), "manual did not appear"
-    secs = pg.locator("main.manual section").count()
+    # results open on the summary (3.0-pilot.4): five parts, the first one open, two buttons
+    assert pg.locator("details.part").count() == 5, "summary parts missing"
+    assert pg.locator("details.part[open]").count() == 1
+    assert pg.locator(".sfield dt").count() >= 2
     width = pg.evaluate("document.documentElement.scrollWidth")
+    summary_text = pg.locator("main.manual").inner_text()
+    assert "thank you for taking the test" in summary_text and "You're" in pg.locator("h1").inner_text()
+    shot(pg, "90-summary")
+    pg.click("button:has-text(\"Use my results with AI\")")
+    assert pg.locator("h1").inner_text() == "Use your results with AI" and pg.locator(".aibox").count() == 1 and pg.locator(".prompts li").count() >= 5
+    shot(pg, "90-ai")
+    pg.click("button:has-text(\"Back to your summary\") >> nth=0")
+    assert pg.locator("details.part").count() == 5
+    pg.click("button:has-text(\"See every detail\")")
+    assert pg.locator("h1").inner_text() == "Every detail"
+    secs = pg.locator("main.manual section").count()
+    assert secs == 13, "detail view should hold every section"
     text = pg.locator("main.manual").inner_text()
+    width = max(width, pg.evaluate("document.documentElement.scrollWidth"))
     shot(pg, "90-manual-top")
     pg.click("text=Send my results to someone")
     code = pg.locator("dialog textarea").input_value()
@@ -78,6 +94,6 @@ with sync_playwright() as p:
     assert pg.locator("#sec-friend").count() == 1, "friend view missing"
     pg.locator("#sec-friend").scroll_into_view_if_needed(); shot(pg, "94-friend-view")
     b.close()
-print(json.dumps({"steps": steps, "formats": sorted(seen), "sections": secs, "scrollWidth": width, "codeLen": len(code), "errors": errors, "words": len(text.split())}))
+print(json.dumps({"steps": steps, "formats": sorted(seen), "sections": secs, "scrollWidth": width, "codeLen": len(code), "errors": errors, "summaryWords": len(summary_text.split()), "words": len(text.split())}))
 assert not errors, errors
 assert width <= 390, "page scrolls sideways"
