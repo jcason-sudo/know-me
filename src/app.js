@@ -1,7 +1,19 @@
 // Know Me v3 app: home, chapters, nine answer formats (tap an answer, then Next), sign-in (name and email), results page, automatic email, send, print, friend view.
 (function () {
   "use strict";
-  const C = globalThis.KnowMe3Content, E = globalThis.KnowMe3Engine, CFG = globalThis.KnowMe3Config || {};
+  const F=globalThis.KnowMe45, CFG=globalThis.KnowMe3Config || {};
+  let C=F.C,E=F.E;
+  function selectVersion(v){
+    if(v===F.C.version){C=F.C;E=F.E}
+    else if(v===globalThis.KnowMe3Content.version){C=globalThis.KnowMe3Content;E=globalThis.KnowMe3Engine}
+    else throw Error("This code needs the version of Know Me that created it.");
+  }
+  function openResult(d){
+    if(!d || !d.a || d.m?.friend)throw Error("Use a self-report here.");
+    if(d.v===F.C.version)F.E.manual(d.a,d.m||{});
+    selectVersion(d.v);
+    S={v:d.v,name:d.m?.name,answers:d.a,meta:d.m||{},mode:"view"};
+  }
   const STORE = "km3-session";
   const app = document.getElementById("app");
   const ASSETS = globalThis.KnowMe3Assets || {};
@@ -38,17 +50,19 @@
 
   // ---------- home ----------
   function home() {
+    selectVersion(F.C.version);
     const saved = load();
     const name = el("input", { id: "name", class: "input", type: "text", autocomplete: "given-name", placeholder: "Your first name", maxlength: "40", required: true });
     const email = el("input", { id: "email", class: "input", type: "email", autocomplete: "email", inputmode: "email", placeholder: "you@example.com", maxlength: "120", required: true });
     // No age field (James, 2026-12-05): one box covers the only reason to ask, a parent's OK for children.
     const ok = el("input", { type: "checkbox", id: "adultok" });
-    const copy = CFG.ownerName ? el("input", { type: "checkbox", id: "copyowner" }) : null;
+    const copy = CFG.emailEndpoint && CFG.ownerName ? el("input", { type: "checkbox", id: "copyowner" }) : null;
     const err = el("p", { class: "err", role: "alert" });
     [name, email, ok].forEach((x) => x.addEventListener("input", () => { err.textContent = ""; }));
     const start = (mode) => () => {
+      selectVersion(F.C.version);
       if (!name.value.trim()) { err.textContent = "Please type your first name."; name.focus(); return; }
-      if (!EMAIL_RE.test(email.value.trim())) { err.textContent = "Please type a working email address. Your results are sent there."; email.focus(); return; }
+      if (!EMAIL_RE.test(email.value.trim())) { err.textContent = "Please type a working email address. Use it to save a copy of your results."; email.focus(); return; }
       if (!ok.checked) { err.textContent = "Please tick the box: you're 18 or older, or a parent or guardian is helping you."; return; }
       const nm = name.value.trim();
       S = { v: C.version, name: nm, email: email.value.trim(), copyOwner: !!(copy && copy.checked), answers: {}, meta: { name: nm, seconds: 0, screens: 0, started: new Date().toISOString().slice(0, 10) }, pos: -1, mode };
@@ -61,27 +75,28 @@
       btn("Describe my friend", start("friend"), "secondary"));
     const codeBox = el("details", { class: "friend" }, el("summary", {}, "Open results from a code"),
       el("textarea", { id: "codein", class: "input", rows: "3", placeholder: "Paste a code that starts with KM3-" }),
-      btn("Show the results", () => { try { const d = E.decode(document.getElementById("codein").value); S = { name: d.m && d.m.name, answers: d.a, meta: d.m || {}, mode: "view" }; results(); } catch (e) { document.getElementById("codemsg").textContent = "That code didn't work. Check that it starts with KM3- and was copied whole."; } }, "secondary"), el("p", { id: "codemsg", class: "err", role: "alert" }));
+      btn("Show the results", () => { try { const d = E.decode(document.getElementById("codein").value); openResult(d); results("summary"); } catch (e) { document.getElementById("codemsg").textContent = "That code didn't work. Check that it starts with KM3- and was copied whole."; } }, "secondary"), el("p", { id: "codemsg", class: "err", role: "alert" }));
     view(el("main", { class: "home" }, brand(),
       el("h1", {}, "Discover how you work, decide and get along"),
-      el("p", { class: "lead" }, "Know Me is one test of 64 questions with pictures and everyday moments. It takes about 15 to 20 minutes, and you can stop and pick up later on the same device. When you finish, your results open on the screen and arrive in your inbox: your personality style, your strengths, what drives you, how you work with others, and instructions you can give an AI."),
-      el("ul", { class: "facts" }, el("li", {}, "No right or wrong answers"), el("li", {}, "We use your email only to send your results"), el("li", {}, "Based on the Big Five, the best-tested model of personality")),
-      saved && saved.pos >= 0 && saved.mode !== "view" && saved.email ? el("div", { class: "resume" }, el("p", {}, "You have a test in progress for " + saved.name + "." + (saved.v !== C.version ? " We've improved the questions since you started. Your answers are saved, and you'll pick up at the first question you haven't answered." : "")), btn("Pick up where I left off", () => { S = saved; if (S.v !== C.version) { const i = flow().findIndex((x) => !(x.id in S.answers)); S.pos = i < 0 ? flow().length : i; S.v = C.version; } next(true); }, "primary"), btn("Start over", () => { clearSaved(); home(); }, "link")) : null,
+      el("p", { class: "lead" }, "Answer 45 questions about everyday habits, choices and how you like to communicate. See your five traits, get advice for tough decisions and try AI instructions based on your answers. You can pause and return on this device."),
+      el("ul", { class: "facts" }, el("li", {}, "No right or wrong answers"), el("li", {}, CFG.emailEndpoint ? "We send a copy by email" : "You can send a copy from your mail app"), el("li", {}, "Based on the Big Five, the best-tested model of personality")),
+      saved && [F.C.version,globalThis.KnowMe3Content.version].includes(saved.v) && saved.pos >= 0 && saved.mode !== "view" && saved.email ? el("div", { class: "resume" }, el("p", {}, "You have a test in progress for " + saved.name + "." + (saved.v !== C.version ? " You can finish the original version with your saved answers." : "")), btn("Pick up where I left off", () => { S = saved; selectVersion(saved.v); next(true); }, "primary"), btn("Start over", () => { clearSaved(); home(); }, "link")) : null,
       el("div", { class: "signin" },
         el("h2", {}, "Sign in to start"),
         el("label", { for: "name", class: "label" }, "First name"), name,
-        el("label", { for: "email", class: "label" }, "Email (we send your results here)"), email,
+        el("label", { for: "email", class: "label" }, "Email for your copy"), email,
         el("label", { class: "check" }, ok, " I'm 18 or older, or a parent or guardian is helping me"),
         copy ? el("label", { class: "check" }, copy, " Also send a copy of my results to " + CFG.ownerName + ", who shared this test") : null,
         err, btn("Start the test", start("self"), "primary big")),
       friendBox, codeBox,
-      el("p", { class: "small" }, "A pilot test, version " + C.version + ", by 305 Agentic. It describes tendencies; it is not a diagnosis and not for hiring decisions. Your answers stay on this device. When you finish, your email and a results code (your answers in coded form) go to our mail sender, which emails you your results and keeps no copy.")));
+      el("p", { class: "small" }, "A pilot test, version " + C.version + ", by 305 Agentic. It describes tendencies; it is not a diagnosis and not for hiring decisions. " + (CFG.emailEndpoint ? "When you finish, your email and results code go to the mail sender." : "Your results open here. Your browser saves your answers on this device. Sending a copy uses your mail app. A results code includes your answers, so keep it private."))));
   }
 
   // ---------- flow ----------
   function next(resume) {
     const list = flow();
     if (!resume) S.pos += 1;
+    if (S.review && !resume) while(S.pos < list.length && S.answers[list[S.pos].id]!=null) S.pos++;
     if (S.pos >= list.length) return finish();
     const s = list[S.pos];
     save(); render(s);
@@ -129,7 +144,7 @@
     const prior = typeof S.answers[s.id] === "number" ? S.answers[s.id] : null;
     const P = picker(s, prior, "stack four");
     P.box.append(...opts.map((o) => P.option("button", { class: "btn choice" }, o.value, o.label)));
-    const q = s.format === "picture" && S.mode === "friend" ? "Would " + S.friendOf + " do this?" : s.text;
+    const q = s.format === "picture" && S.mode === "friend" ? (s.observer || "Would " + S.friendOf + " do this?") : s.text;
     return frame(s, picture(s.img, s.alt),
       s.format === "picture" ? el("p", { class: "scene" }, s.scene) : el("p", { class: "sub" }, s.check ? "Quick check" : "Think about the last month."),
       el("h2", { class: "q" }, q), P.box, P.go);
@@ -211,7 +226,18 @@
   // ---------- finish and results ----------
   function finish() {
     track(); shownAt = 0;
-    if (S.mode === "friend") return friendDone();
+    if (S.mode === "friend" && (C!==F.C || flow().every(s=>S.answers[s.id]!=null))) return friendDone();
+    if(C===F.C){
+      const gaps=flow().filter(s=>S.answers[s.id]==null);
+      if(gaps.length){
+        S.pos=flow().indexOf(gaps[0]); S.review=true; save();
+        view(el("main",{class:"intro"},el("h1",{},"Some questions are still open"),
+          el("p",{},gaps.length+" left. Complete them to get your results, or leave without a score."),
+          btn("Review skipped questions",()=>next(true),"primary"),
+          btn("Leave and resume later",home,"secondary"),startOver()));
+        return;
+      }
+    }
     S.done = true; S.pos = flow().length; save(); results("summary");
   }
 
@@ -251,7 +277,21 @@
       case "bars": return el("div", { class: "bars" }, b.items.map((x) => el("div", { class: "barrow" }, el("span", { class: "bl" }, x.label), el("span", { class: "track" }, el("i", { style: "width:" + Math.round((x.value / 3) * 100) + "%" })), el("b", {}, x.value.toFixed(1)))), el("p", { class: "small" }, "0 to 3 scale. Average of five answers per trait."));
       case "kpi": return el("div", { class: "kpi" }, b.items.map((x, i) => el("div", { class: "tile" + (i === 0 ? " first" : "") }, el("b", {}, x.value), el("span", {}, x.note))));
       case "map": return mapSvg(b);
-      case "ai": { const text = b.lines.join("\n"); return el("div", { class: "aibox" }, el("ul", {}, b.lines.map((l) => el("li", {}, l))), copyBox(text)); }
+      case "ai": {
+        const drafts=b.drafts || [], base=b.lines.filter(line=>!drafts.includes(line));
+        const box=el("div",{class:"aibox"},el("ul",{},base.map(l=>el("li",{},l))));
+        const copy=el("div",{},copyBox(base.join("\n")));
+        if(drafts.length){
+          const include=el("input",{type:"checkbox",class:"tips-opt-in",autocomplete:"off"});
+          include.addEventListener("change",()=>{
+            copy.replaceChildren(copyBox((include.checked?b.lines:base).join("\n")));
+          });
+          box.append(el("details",{class:"draft-tips"},el("summary",{},"Preview four decision tips"),
+            el("ul",{},drafts.map(l=>el("li",{},l))),
+            el("label",{class:"check"},include,"Include these tips in the text below")));
+        }
+        box.append(copy);return box;
+      }
       case "steps": return el("ol", { class: "steps" }, b.items.map(([h, t]) => el("li", {}, el("b", {}, h + ". "), refify(t))));
       case "points": return el("ul", { class: "points" }, b.items.map((x) => el("li", {}, el("b", {}, x.b), x.t ? " " + x.t : "", x.fix ? el("span", { class: "fix" }, el("b", {}, "Try this: "), x.fix) : null)));
       case "pairs": return el("ul", { class: "pairs" }, b.items.map((x) => el("li", {}, el("b", {}, x.b), x.t)));
@@ -327,7 +367,7 @@
       el("details", { class: "friend" }, el("summary", {}, "Add a friend's view"),
         el("p", {}, "Ask a friend to open this test and pick \"Describe a friend instead\". Paste the code they send you here."),
         el("textarea", { id: "fcode", class: "input", rows: "3", placeholder: "Paste a code that starts with KMF-" }),
-        btn("Show their view", () => { try { const d = E.decode(document.getElementById("fcode").value); friendArea.replaceChildren(friendSection(E.friendCompare(S.answers, d.a), d.m)); friendArea.scrollIntoView(); } catch (e) { document.getElementById("fmsg").textContent = "That code didn't work. It should start with KMF-."; } }, "secondary"), el("p", { id: "fmsg", class: "err", role: "alert" })),
+        btn("Show their view", () => { try { const d = E.decode(document.getElementById("fcode").value); if(!d.m?.friend || ![F.C.version,globalThis.KnowMe3Content.version].includes(d.v)) throw Error("Observer code required"); friendArea.replaceChildren(friendSection(E.friendCompare(S.answers, d.a), d.m)); friendArea.scrollIntoView(); } catch (e) { document.getElementById("fmsg").textContent = "That code didn't work. It should start with KMF-."; } }, "secondary"), el("p", { id: "fmsg", class: "err", role: "alert" })),
       startOver());
     const secs = m.sections.map((s, i) => el("section", { id: "sec-" + s.id }, el("h2", {}, el("span", { class: "num" }, String(i + 1)), s.title), s.blocks.map(block)));
     return el("div", { class: "detail" },
@@ -344,10 +384,10 @@
     const mine = refs ? { type: "refs", items: refs.items.filter((r) => cited.has(r.id)) } : null;
     return el("div", { class: "aiview" },
       el("h1", {}, "Use your results with AI"),
-      el("p", { class: "lead" }, "These instructions come from your answers. Save them once in Claude, ChatGPT, Gemini or Copilot, and every new chat starts out knowing how you like to work."),
+      el("p", { class: "lead" }, "Review the wording and copy only the instructions you want to try."),
       pick.map((s) => el("section", { id: "sec-" + s.id }, el("h2", {}, s.id === "ai" ? "Your instructions, ready to paste" : "How to hand them over"), s.blocks.map(block))),
-      el("section", {}, el("h2", {}, "Give it the whole picture"),
-        el("p", {}, "For a big project, give the AI your full results as a file, not just the instructions. The PDF holds every section, so share it only with an AI account you trust."),
+      el("section", {}, el("h2", {}, "Keep your answers private"),
+        el("p", {}, "You can copy just the lines you choose. Your PDF and results code contain more personal information."),
         btn("Open every detail to save as a PDF", () => go("detail"), "secondary")),
       mine && mine.items.length ? el("section", {}, el("h2", {}, "Why these lines work"), block(mine)) : null);
   }
@@ -411,10 +451,10 @@
   const hash = location.hash || "";
   if (hash.startsWith("#r=")) {
     const vm = hash.match(/[&?]v=(summary|detail|ai)\b/);
-    try { const d = E.decode(decodeURIComponent(hash.slice(3))); S = { name: d.m && d.m.name, answers: d.a, meta: d.m || {}, mode: "view" }; results(vm ? vm[1] : "summary"); }
+    try { const d = E.decode(decodeURIComponent(hash.slice(3))); openResult(d); results(vm ? vm[1] : "summary"); }
     catch (e) { home(); }
   } else {
     const saved = load();
-    if (saved && saved.done) { S = saved; results("summary"); } else home();
+    if (saved && saved.done && [F.C.version,globalThis.KnowMe3Content.version].includes(saved.v)) { selectVersion(saved.v); S = saved; results("summary"); } else home();
   }
 })();

@@ -1,4 +1,4 @@
-# Know Me v3
+# Know Me · fixed 45\n\nPilot.6 asks 45 questions using fixed-items.js. The report logic is in fixed45.js. The earlier 64-item content and engine remain available for pilot.5 codes and saved sessions. Use python build.py from this directory to build dist/know-me-45.html. The published build uses the user’s mail application. The optional tips stay out of the copy box until selected.\n\n## Historical pilot.5 notes\n\n# Know Me v3
 
 The picture-and-scenario test (research: `../docs/SCIENCE-INDEX.md`, tags like [R44]).
 
