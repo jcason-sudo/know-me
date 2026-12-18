@@ -18,7 +18,7 @@ def build(endpoint=None, owner=None, out=None):
         if not f.exists():
             raise SystemExit(f"Missing picture {f}")
         pics[f"question-assets/{pid}.webp"] = "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()
-    pics["305agentic-logo.svg"] = "data:image/svg+xml;base64," + base64.b64encode((ROOT / "assets" / "305agentic-logo.svg").read_bytes()).decode()
+    pics["305agentic-logo.svg"] = "data:image/svg+xml;base64," + base64.b64encode((ROOT / "assets" / "305agentic-logo.svg").read_text(encoding="utf-8").encode("utf-8")).decode()
     font = base64.b64encode(FONT.read_bytes()).decode()
     css = "@font-face{font-family:'Public Sans';src:url(data:font/woff2;base64," + font + ") format('woff2');font-weight:100 900;font-display:swap}\n" + (ROOT / "style.css").read_text(encoding="utf-8")
     html = html.replace('<link rel="stylesheet" href="style.css">', "<style>" + css + "</style>")
@@ -33,13 +33,13 @@ def build(endpoint=None, owner=None, out=None):
         html = html.replace(f'<script src="{name}.js"></script>', (head if name == "config" else "") + "<script>" + js + "</script>")
     target = Path(out) if out else OUT
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(html, encoding="utf-8")
+    target.write_bytes(html.encode("utf-8"))
     print(target, f"{target.stat().st_size:,} bytes,", len(pics), "pictures", "| settings:", preset or "defaults")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--endpoint", help="mail sender web app URL (overrides config.js)")
     ap.add_argument("--owner", help="name shown in 'also send a copy to' (empty string hides it)")
-    ap.add_argument("--out", help="output file (default dist/know-me-v3.html)")
+    ap.add_argument("--out", help="output file (default dist/know-me-45.html)")
     a = ap.parse_args()
     build(a.endpoint, a.owner, a.out)
