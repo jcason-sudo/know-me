@@ -5,6 +5,7 @@
   const isNode = typeof module === "object" && module.exports;
   const C = isNode ? require("./content.js") : root.KnowMe3Content;
   const SCI = isNode ? require("./science.js") : root.KnowMe3Science;
+  function withContent(C) {
   const byId = Object.fromEntries(C.screens.map((s) => [s.id, s]));
   const TRAITS = ["E", "O", "A", "S", "C"];
   const r1 = (x) => Math.round(x * 10) / 10;
@@ -335,7 +336,7 @@
     return use.map((e) => {
       const s = byId[e.id];
       const said = twoTapLabel(s, e.raw);
-      return s.format === "statement" ? "\"" + s.text + "\" " + said + " (" + e.id + ")" : s.scene + " Would you do this? " + said + " (" + e.id + ")";
+      return s.format === "statement" ? "\"" + s.text + "\" " + said + " (" + e.id + ")" : s.scene + " " + (C.version==="3.0-pilot.6" ? s.text : "Would you do this?") + " " + said + " (" + e.id + ")";
     });
   }
 
@@ -633,6 +634,8 @@
     });
   }
 
-  const api = { profile, manual, encode, decode, friendCompare, traitScores, band, STYLES };
+  return { withContent, profile, manual, encode, decode, friendCompare, traitScores, band, STYLES };
+  }
+  const api=withContent(C);
   if (isNode) module.exports = api; else root.KnowMe3Engine = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

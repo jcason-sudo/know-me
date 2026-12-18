@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 LIB = ROOT / "pictures" if (ROOT / "pictures").is_dir() else ROOT.parent / "v2" / "question-assets"   # the picture library
 FONT = ROOT / "assets" / "PublicSans-Roman-var.woff2"
-OUT = ROOT / "dist" / "know-me-v3.html"
+OUT = ROOT / "dist" / "know-me-45.html"
 
 def used_pictures():
     text = (ROOT / "content.js").read_text(encoding="utf-8")
@@ -26,7 +26,7 @@ def build(endpoint=None, owner=None, out=None):
     preset = {k: v for k, v in (("emailEndpoint", endpoint), ("ownerName", owner)) if v is not None}
     if preset:
         head += "<script>globalThis.KnowMe3Config=" + json.dumps(preset) + ";</script>\n"
-    for name in ("config", "content", "science", "engine", "app"):
+    for name in ("config", "content", "science", "engine", "fixed-items", "fixed45", "app"):
         js = (ROOT / f"{name}.js").read_text(encoding="utf-8")
         if "</script" in js.lower():
             raise SystemExit(f"Script terminator in {name}.js")
